@@ -3,9 +3,16 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T12 GitHub OAuth（T1~T11 已完成）
+- **进行中**：T13 自动更新（T1~T12 已完成）
 
 ## 已完成
+
+### T12 ✅ GitHub 集成：认证 / 克隆 / 提交同步 / PR·Release（2026-12-21）
+- 认证：PAT 登录（`git/api.ts` verifyToken → GET /user），Token 存 `%APPDATA%/NovaIDE/github.json`，启动自动重新验证；退出清除。OAuth 设备流需注册 GitHub App 拿 client_id，记 TODO。
+- 源代码管理侧栏（`GitPanel`）：PAT 登录区、克隆表单（终端执行 `git clone` 到工作区父目录）、提交/状态/拉取/推送/同步（全部经 T7 终端执行、输出可见）、协作区读 `.git/config` 解析 origin → PR/Release/仓库页深链。
+- Rust 新增 `open_url`（cmd /start 打开系统浏览器，仅 http/https）。
+- 真机 E2E：PAT 验证 → 显示 `8pf8ytrtm4-dotcom`（真实 api.github.com 调用）✔；刷新后登录态自动恢复 ✔；提交 "T12 demo: initial commit" → 终端执行 → git log `58e7f4d`、工作区干净 ✔；添加 origin 后协作区出现 Pull Requests / Releases / 仓库页三个按钮 ✔。
+- **网络**：api.github.com 可达（D7 实测），github.com 主站走 gh-proxy 或系统代理。
 
 ### T11 ✅ 文档转换引擎 + 编码检测转换（2026-12-21）
 - 文档转换 `convert/docconv.ts`：Markdown→HTML（`marked` + 内联样式外壳模板）、HTML→Markdown（`turndown`），输出同名新文件不覆盖原文；命令面板"转换"分类两条命令。
@@ -112,7 +119,7 @@
 | T9 | 工具链管理器（PATH/自定义/多版本/MSYS2 探测） | ✅ DONE |
 | T10 | 依赖识别与自动拉取 | ✅ DONE |
 | T11 | 文档转换 + 编码检测转换 | ✅ DONE |
-| T12 | GitHub OAuth/克隆/PR/Release/同步 | ⬜ |
+| T12 | GitHub 认证/克隆/PR/Release/同步 | ✅ DONE |
 | T13 | 自动更新（可回退） | ⬜ |
 | T14 | 容器/虚拟机与远程开发 | ⬜ |
 | T15 | 设置中心 + 快捷键 + 命令面板全量 | ⬜ |
@@ -124,7 +131,7 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T12：GitHub OAuth/克隆/PR/Release/同步。
+- T13：自动更新（本体/编译器/库/插件/模型，可回退）。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
 - TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。

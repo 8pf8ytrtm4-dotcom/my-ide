@@ -3,6 +3,7 @@ import FileTree from './FileTree';
 import AiPanel from './AiPanel';
 import ToolsPanel from './ToolsPanel';
 import DepsPanel from './DepsPanel';
+import { GitPanel } from './GitPanel';
 import type { useWorkspace } from '../useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -77,7 +78,7 @@ export default function Sidebar({ view, width, ws, onRunCmd }: Props) {
           )}
         </div>
       )}
-      {view === 'git' && <Placeholder text={'克隆 / 提交 / PR / Issue 将在 T12 接入 GitHub OAuth 后点亮。'} />}
+      {view === 'git' && <GitPanel root={ws.root} onRunCmd={onRunCmd} />}
       {view === 'ai' && <AiPanel ws={ws} />}
       {view === 'plugins' && <Placeholder text={'语言包 / 编译器 / 转换器插件市场将在 T4~T5 接入插件宿主后点亮。'} />}
       {view === 'tools' && <ToolsPanel />}

@@ -194,6 +194,19 @@ fn nova_config_dir() -> Option<String> {
     Some(dir.to_string_lossy().to_string())
 }
 
+/// 用系统默认浏览器打开 URL
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("仅允许 http(s) URL".to_string());
+    }
+    Command::new("cmd")
+        .args(["/c", "start", "", &url])
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 /* ============ 终端 PTY（T7 内置终端）============ */
 
 struct TermHandle {
@@ -396,7 +409,8 @@ fn main() {
             term_write,
             term_resize,
             term_kill,
-            tool_detect
+            tool_detect,
+            open_url
         ])
         .run(tauri::generate_context!())
         .expect("error while running Nova IDE");

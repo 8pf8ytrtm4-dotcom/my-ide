@@ -84,6 +84,12 @@
 - **为什么**：转换是 shell 层功能非核心红线依赖；TextDecoder 免去 iconv 体积，但**只支持解码**——转换方向定为"任意→UTF-8"（IDE 标准，覆盖 GBK 文件进 UTF-8 工作流的主场景），UTF-8→GBK 输出记 TODO。
 - **实测坑**：① `read_file` 的 UTF-8 lossy 会把 GBK 读成乱码且不可逆 → 编码功能必须用新命令 `read_file_b64` 拿原始字节；② 转换写盘后 Monaco 模型不会自动更新（模型创建时一次性读 doc）→ 需要 doc.content→model 回写 effect（与 onChange 等值互不循环）；③ 文件树节点 `loaded` 后只做展开折叠不重读磁盘——外部新建文件需整页刷新，TODO 加刷新按钮。
 
+## D17. GitHub 集成（T12）
+- **选择**：认证用 PAT（已有的凭据）+ REST /user 验证，存 `nova_config_dir/github.json`；git 操作（clone/commit/pull/push）**全部经内置终端执行**，不引入 git2 类库（体积大、平台编译复杂）；PR/Release 走深链 + Rust `open_url` 系统浏览器。
+- **为什么**：与 D15 依赖拉取同思路——终端执行可观察、可交互、零桥接代码；PR/Release 的完整 CRUD（创建分支/评论/发版）是 Web 交互，MVP 用深链直达，记 TODO。
+- **OAuth 设备流**：需要注册 GitHub App 获取 client_id（需用户在 github.com 操作），记 TODO；PAT 覆盖同等能力。
+- **实测**：api.github.com 国内可达；`git add -A && git commit` 经 pendingCmd 投递终端真实执行成功（58e7f4d）。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。
