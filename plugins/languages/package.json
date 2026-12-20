@@ -1,0 +1,7 @@
+{
+  "name": "@nova/plugins-languages",
+  "version": "0.1.0",
+  "private": true,
+  "description": "语言包插件聚合目录（TextMate+Tree-sitter+LSP，200+ 语言按需安装）",
+  "type": "module"
+}

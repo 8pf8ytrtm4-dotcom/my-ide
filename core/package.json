@@ -1,0 +1,17 @@
+{
+  "name": "@nova/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nova IDE CoreEngine：工作区/FS/VFS/插件协议/插件宿主",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./protocol": "./dist/protocol/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "demo": "node dist/demo.js"
+  }
+}

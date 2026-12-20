@@ -1,0 +1,26 @@
+{
+  "name": "nova-ide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nova IDE - 现代化、多语言、插件化、AI 驱动的桌面 IDE",
+  "workspaces": [
+    "core",
+    "installer",
+    "plugins/languages",
+    "plugins/compilers",
+    "plugins/ai",
+    "plugins/converters",
+    "plugins/*/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @nova/core",
+    "demo": "npm run demo -w @nova/core",
+    "typecheck": "tsc -b --pretty"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

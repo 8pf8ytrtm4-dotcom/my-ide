@@ -1,0 +1,7 @@
+{
+  "name": "@nova/plugins-compilers",
+  "version": "0.1.0",
+  "private": true,
+  "description": "编译器/工具链插件聚合目录（探测/多版本/依赖拉取）",
+  "type": "module"
+}

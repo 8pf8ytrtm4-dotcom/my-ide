@@ -1,0 +1,7 @@
+{
+  "name": "@nova/plugins-converters",
+  "version": "0.1.0",
+  "private": true,
+  "description": "文档/编码转换插件聚合目录",
+  "type": "module"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@nova/plugins-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 插件聚合目录（OpenAI/Claude/Ollama 网关 provider）",
+  "type": "module"
+}

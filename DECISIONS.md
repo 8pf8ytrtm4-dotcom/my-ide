@@ -1,0 +1,32 @@
+# Nova IDE — DECISIONS（技术选型与为什么）
+
+## D1. Monorepo：npm workspaces（T1）
+- **选择**：npm workspaces，根 `package.json` 声明 `core / installer / plugins/*`。
+- **为什么**：零额外工具（不引入 pnpm/turbo），Node 24 自带，安装体积与构建链最简；符合"核心极小"哲学——构建工具本身也不引入全家桶。
+- **代价**：无远程缓存；单机开发足够。
+
+## D2. 插件协议 v1：JSON 清单 + TypeScript 类型 + 零依赖校验器（T1）
+- **选择**：`nova.plugin.json`（protocol:1）+ `core/src/protocol/{types,validate}.ts`，手写校验器。
+- **为什么**：
+  - JSON 清单对"市场/安装器/更新器"都可读，不绑定 TS；
+  - 不引 ajv——核心依赖数要少，协议字段有限，手写校验可控且返回全部错误；
+  - 类型与校验同源（`validate.ts` 用 `types.ts` 的白名单），防止漂移。
+- **红线**：权限白名单、懒加载 activationEvents、可回退 update.source 写进协议，不是可选项。
+
+## D3. 桌面壳：Tauri（优先）/ Electron（降级）
+- **状态**：待 T2 前定稿。[需核实] 本机 rustup 的 cargo 组件损坏（`stable-x86_64-pc-windows-msvc` 缺 cargo.exe，rustup 报 "up to date" 但文件不存在），正在 remove/add 修复；VS2022 Community（含 VC 工具链）已安装，Tauri 前提具备。
+- **倾向**：Tauri——安装包 ~10MB 级、内存低、WebView2 在 Win10/11 通常自带，最贴合"核心 <30MB"红线。
+- **降级方案**：cargo 若无法修复（网络/镜像问题），改用 Electron（开发快、node-pty/pty 原生模块生态成熟），代价是分发体积 ~100MB+，需在 README 说明并靠"最小安装"缓解。**绝不因壳选型阻塞任务队列。**
+- **Rust 源码下载慢**：用 `RUSTUP_DIST_SERVER=https://rsproxy.cn` 镜像（国内）。
+
+## D4. CoreEngine 用 TypeScript 而非 Rust
+- **选择**：核心逻辑（工作区/FS/VFS/插件注册表/协议）写成 `@nova/core`（TS 库），壳（Tauri/Electron）只做窗口与 IPC。
+- **为什么**：LSP/DAP/xterm/Monaco 生态全在 Node 侧；插件宿主用 worker_threads 隔离即可实现权限沙箱；换壳（Tauri↔Electron）时核心零改动。Rust 侧只保留窗口、系统托盘、打包等薄层。
+
+## D5. 语言支持：零内置，语言包 = 插件
+- **选择**：宿主只有"后缀 → 语言 id"匹配逻辑（最长后缀优先），高亮/LSP/Tree-sitter 全由 `languages[]` 贡献点提供，未命中提示安装语言包。
+- **为什么**：满足"200+ 语言按需、不内置全家桶"；与 VS Code 生态的 TextMate 语法兼容，可直接复用现成语法文件。
+
+## D6. GitHub 仓库关联（T1）
+- origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
+- 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

@@ -1,0 +1,7 @@
+{
+  "name": "@nova/installer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "模块化安装器（默认最小安装，仅 Core，其余勾选）",
+  "type": "module"
+}
