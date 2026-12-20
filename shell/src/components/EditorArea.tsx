@@ -9,11 +9,12 @@ interface HostProps {
   path: string;
   doc: FileDoc;
   theme: string;
+  langId: string;
   onChange: (path: string, content: string) => void;
   onFocus: () => void;
 }
 
-function MonacoHost({ path, doc, theme, onChange, onFocus }: HostProps) {
+function MonacoHost({ path, doc, theme, langId, onChange, onFocus }: HostProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const handlers = useRef({ onChange, onFocus });
@@ -53,12 +54,12 @@ function MonacoHost({ path, doc, theme, onChange, onFocus }: HostProps) {
     if (!editor) return;
     let model = models.get(path);
     if (!model || model.isDisposed()) {
-      model = monaco.editor.createModel(doc.content, languageFor(doc.name), monaco.Uri.file(path));
+      model = monaco.editor.createModel(doc.content, langId || languageFor(doc.name), monaco.Uri.file(path));
       models.set(path, model);
     }
     if (editor.getModel() !== model) editor.setModel(model);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path]);
+  }, [path, langId]);
 
   // 主题切换
   useEffect(() => {
@@ -74,6 +75,7 @@ interface Props {
   theme: string;
   isActive: boolean;
   showCloseGroup: boolean;
+  langFor: (path: string) => string;
   onActivate: () => void;
   onSetActive: (groupId: number, path: string) => void;
   onCloseFile: (path: string) => void;
@@ -84,7 +86,7 @@ interface Props {
 
 /** 编辑器分组：Tab 条 + Monaco，支持多分组分屏 */
 export default function EditorArea({
-  group, docs, theme, isActive, showCloseGroup,
+  group, docs, theme, isActive, showCloseGroup, langFor,
   onActivate, onSetActive, onCloseFile, onCloseGroup, onChange, onFocus,
 }: Props) {
   const activeDoc = group.active ? docs[group.active] : undefined;
@@ -149,6 +151,7 @@ export default function EditorArea({
             path={group.active}
             doc={activeDoc}
             theme={theme}
+            langId={langFor(group.active)}
             onChange={onChange}
             onFocus={onFocus}
           />

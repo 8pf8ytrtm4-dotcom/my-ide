@@ -44,6 +44,12 @@
 - **已知残余风险 [需核实]**：插件仍可自行 `import('node:fs')` 绕过 ctx（Node 无法纯 JS 真隔离）。协议文档已注明，彻底隔离留给 T14（OS 级沙箱/容器）。这是"协议层强制 + 后续 OS 层兜底"的两段式设计，不假装已完全沙箱化。
 - **懒加载红线**：worker 只在 activate 创建；发现/加载阶段零进程开销。
 
+## D10. TextMate 栈：vscode-textmate + vscode-oniguruma（T5）
+- **选择**：官方 VS Code 库（vscode-textmate@9 ESM + oniguruma wasm 随 npm 分发），自写 ~60 行 monaco TokensProvider 桥。
+- **弃用**：monaco-textmate/monaco-editor-textmate——依赖已废弃的 onigasm、CJS 内 `require('path')`，Vite 下要打 polyfill。
+- **实测坑（写给未来的自己）**：① monaco 0.58 主题 trie 按 '.' 走路径 → provider 只能传**最内层 scope**；② 模型 tokenization 要求 state 为真值且有 clone()/equals()（返回 null 会静默降级为全灰 plaintext，且不报错）；③ `editor.tokenize()` API 与模型渲染走两条路径，调试必须看 DOM 的 mtk class 而不是 tokenize() 输出。
+- **Tree-sitter**：monaco 0.58 已内置 tree-sitter 后端（`treeSitterTokenizationImpl`）但未暴露公开 API [需核实]，wasm grammar 按需下载管线推迟，协议字段 `treeSitter` 保留。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

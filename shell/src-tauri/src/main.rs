@@ -18,6 +18,25 @@ fn pick_folder() -> Option<String> {
     rfd::FileDialog::new().pick_folder().map(|p| p.to_string_lossy().to_string())
 }
 
+/// 定位 Nova 根目录（含 plugins/ 的祖先目录；NOVA_ROOT 可覆盖，打包后由安装器设置）
+#[tauri::command]
+fn nova_root() -> Option<String> {
+    if let Ok(v) = std::env::var("NOVA_ROOT") {
+        if !v.is_empty() {
+            return Some(v);
+        }
+    }
+    let mut dir = std::env::current_dir().ok()?;
+    loop {
+        if dir.join("plugins").is_dir() {
+            return Some(dir.to_string_lossy().replace('\\', "/"));
+        }
+        if !dir.pop() {
+            return None;
+        }
+    }
+}
+
 /// 列目录（目录在前，按名称排序）
 #[tauri::command]
 fn read_dir(path: String) -> Result<Vec<DirEntryInfo>, String> {
@@ -60,6 +79,7 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             pick_folder,
+            nova_root,
             read_dir,
             read_file,
             write_file

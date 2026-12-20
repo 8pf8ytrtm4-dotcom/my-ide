@@ -26,7 +26,47 @@ const mockFiles = new Map<string, string>([
     '#include <stdio.h>\n\nint main(void) {\n    printf("Hello, Nova!\\n");\n    return 0;\n}\n',
   ],
   ['/demo/app.py', 'def greet(name: str) -> str:\n    return f"Hello, {name}!"\n\n\nprint(greet("Nova"))\n'],
+  [
+    '/demo/hello.hello',
+    '// Hello 语言示例（TextMate 高亮）\nfn greet(name) {\n  let msg = "Hello, " + name\n  print(msg)\n}\n\n# 关键字: fn let if else while return import true false\ngreet("Nova")\n',
+  ],
+  ['/demo/notes.xyz', '这个扩展名没有任何语言包 —— 应触发“安装语言包”提示。\n'],
 ]);
+
+/** 浏览器调试：内嵌 Hello 语法（与 plugins/languages/nova-hello-lang 同步维护） */
+const MOCK_GRAMMAR = `{
+  "name": "Hello",
+  "scopeName": "source.hello",
+  "fileTypes": ["hello"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#number" },
+    { "include": "#keyword" },
+    { "include": "#function" }
+  ],
+  "repository": {
+    "comment": {
+      "patterns": [
+        { "name": "comment.line.double-slash.hello", "match": "//.*$" },
+        { "name": "comment.line.number-sign.hello", "match": "#.*$" }
+      ]
+    },
+    "string": {
+      "name": "string.quoted.double.hello",
+      "begin": "\\"",
+      "end": "\\"",
+      "patterns": [{ "name": "constant.character.escape.hello", "match": "\\\\\\\\." }]
+    },
+    "number": { "name": "constant.numeric.hello", "match": "\\\\b\\\\d+(\\\\.\\\\d+)?\\\\b" },
+    "keyword": { "name": "keyword.control.hello", "match": "\\\\b(fn|let|if|else|while|return|import|true|false)\\\\b" },
+    "function": {
+      "match": "\\\\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\\\\()",
+      "name": "entity.name.function.hello",
+      "captures": { "1": { "name": "entity.name.function.hello" } }
+    }
+  }
+}`;
 
 async function mockInvoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   switch (cmd) {
@@ -51,6 +91,22 @@ async function mockInvoke<T>(cmd: string, args?: Record<string, unknown>): Promi
     }
     case 'read_file': {
       const p = String(args?.path ?? '');
+      if (p.endsWith('hello.tmLanguage.json')) return MOCK_GRAMMAR as T;
+      if (p.endsWith('nova.plugin.json')) {
+        return JSON.stringify({
+          protocol: 1,
+          id: 'nova.lang.hello',
+          name: 'Hello 语言包（示例）',
+          version: '0.1.0',
+          engines: { nova: '>=0.1.0' },
+          contributes: {
+            languages: [
+              { id: 'hello', extensions: ['.hello'], textmate: 'syntaxes/hello.tmLanguage.json' },
+            ],
+          },
+          permissions: ['fs:read', 'ui'],
+        }) as T;
+      }
       if (!mockFiles.has(p)) throw new Error(`mock: 文件不存在 ${p}`);
       return mockFiles.get(p) as T;
     }

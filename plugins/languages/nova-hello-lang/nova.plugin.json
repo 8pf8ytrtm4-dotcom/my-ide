@@ -10,7 +10,12 @@
   "activationEvents": ["onLanguage:hello", "onCommand:nova.hello.say"],
   "contributes": {
     "languages": [
-      { "id": "hello", "extensions": [".hello"], "aliases": ["Hello Lang"] }
+      {
+        "id": "hello",
+        "extensions": [".hello"],
+        "aliases": ["Hello Lang"],
+        "textmate": "syntaxes/hello.tmLanguage.json"
+      }
     ],
     "commands": [
       { "id": "nova.hello.say", "title": "Hello: 打招呼", "category": "Hello" }

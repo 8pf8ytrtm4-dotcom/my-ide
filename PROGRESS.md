@@ -3,10 +3,23 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T5 语言包插件（T1~T4 已完成）
+- **进行中**：T6 LSP + DAP（T1~T5 已完成）
 
 ## 已完成
 
+### T5 ✅ 语言包插件（TextMate）+ 后缀识别 + 安装提示（2026-12-20）
+- 依赖定稿：`vscode-textmate@9` + `vscode-oniguruma(wasm)`（弃 monaco-textmate：依赖老旧 onigasm 且 CJS 引 node:path）。
+- `shell/src/langs/registry.ts`：扫描插件目录的 `contributes.languages`（浏览器模式用内嵌包降级），最长后缀优先识别。
+- `shell/src/langs/textmate.ts`：oniguruma wasm（npm 自带，零下载）→ parseRawGrammar → monaco TokensProvider。
+- UI：打开文件先接线语言（插件→TextMate→monaco 内置→plaintext），未识别扩展名显示琥珀横幅"未识别扩展名 .xyz——尚未安装对应语言包 + 打开插件市场"。
+- 示例：`plugins/languages/nova-hello-lang` 增加 `syntaxes/hello.tmLanguage.json`（.hello 语法）+ mock 工作区 `hello.hello`/`notes.xyz`。
+- Rust 新增 `nova_root()`（NOVA_ROOT 覆盖 / cwd 上溯找 plugins/），供真实环境扫描语言包。
+- **修复的三个真实坑**：
+  1. monaco 主题 trie 只认 `.` 路径不认空格 scope 链 → 传最内层 scope；
+  2. 模型要求 `getInitialState()` 返回**真值**（null=放弃 tokenization，全灰）且 state 需 `clone()/equals()`；
+  3. `defineTheme` 禁 alpha 颜色（T3 已修）+ 三主题补 TextMate scope 规则。
+- 验证：浏览器 QA——`hello.hello` 注释绿斜体/关键字紫/函数名/字符串红（mtk9i/mtk20/mtk15/mtk29）✔、`.xyz` 横幅 ✔、控制台无错误 ✔。
+- 已知缺口：**Tree-sitter**——monaco 0.58 内部有 tree-sitter 后端但无公开 API，wasm grammar 按需下载管线记入 TODO（协议字段已预留 `treeSitter`）。
 ### T4 ✅ 插件宿主：schema / 生命周期 / 权限沙箱（2026-12-20）
 - `core/src/plugin-host/`：`host.ts`（发现→加载→激活→命令调用→停用→卸载→dispose）、`worker.ts`（每插件一个 worker_thread，RPC 通道）、`rpc.ts`（消息协议+PermissionDenied）、`semver.ts`（engines 极简 range 校验）。
 - 沙箱：宿主侧权限门卫（fs:read/fs:write/ui/log 白名单）+ 路径围栏（仅插件根目录+工作区）；未声明即拒绝。
@@ -43,7 +56,7 @@
 | T2 | 毛玻璃窗口壳 + 主题系统 | ✅ DONE |
 | T3 | Monaco/CodeMirror + Tab/分屏 + 文件树 | ✅ DONE |
 | T4 | 插件宿主：schema/生命周期/权限沙箱 | ✅ DONE |
-| T5 | 语言包插件(TextMate+Tree-sitter) + 后缀识别 | ⬜ |
+| T5 | 语言包插件(TextMate+Tree-sitter) + 后缀识别 | ✅ DONE |
 | T6 | LSP 客户端 + DAP 调试 | ⬜ |
 | T7 | 内置终端 xterm.js 多 Shell 分屏 | ⬜ |
 | T8 | AI 网关（多 provider/补全/对话/RAG） | ⬜ |
@@ -62,4 +75,5 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T5：语言包插件（TextMate+Tree-sitter）+ 后缀→语言识别与"安装语言包"提示。
+- T6：LSP 客户端（补全/跳转/诊断/悬停）+ DAP 调试适配。
+- TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
