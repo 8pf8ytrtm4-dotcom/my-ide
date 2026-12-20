@@ -68,6 +68,12 @@
 - **配置存 `%APPDATA%/NovaIDE/ai.json`**（新 Rust 命令 `nova_config_dir`）：随用户不随仓库；浏览器模式降级 localStorage。
 - **实测坑**：monaco 0.58 的 InlineCompletionsProvider 必须实现 `disposeInlineCompletions`（`freeInlineCompletions` 已移除）；Ollama 默认 CORS 拒绝非 localhost 来源，需 `OLLAMA_ORIGINS` [需核实]。
 
+## D14. 工具链探测放 Rust 侧（T9）
+- **选择**：`tool_detect` 在 Rust 里手工扫 PATH + 子进程 `--version`，前端只做展示与自定义配置。
+- **为什么**：PATH/PATHEXT/进程 spawn 是 OS 层职责（与 T6 进程桥同层）；前端拿不到真实 PATH（WebView 环境受限），且探测要跑 ~20 个子进程，放 Rust 不阻塞 UI 线程（命令本身在 Tauri 线程池执行）。
+- **实测坑**：PATH 查找必须**优先带扩展名**（.exe/.cmd/.bat）——否则 `npm` 命中 `C:\Program Files\nodejs\npm`（无后缀 sh 脚本），`--version` 无输出。版本解析对 `--version` 失败的工具降级试 `-version`（java 8 兼容），再取首行非空。
+- **多版本**：同名自定义条目与 PATH 条目并存（source 标签区分），MVP 不做版本切换执行，留 T16 安装器联动。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

@@ -3,9 +3,15 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T9 工具链管理器（T1~T8 已完成）
+- **进行中**：T10 依赖识别与自动拉取（T1~T9 已完成）
 
 ## 已完成
+
+### T9 ✅ 工具链管理器：PATH / 自定义 / 多版本 / MSYS2 探测（2026-12-20）
+- Rust `tool_detect(custom)`：PATH 手工扫描（PATHEXT 后缀，**优先带扩展名**——否则 npm 命中无后缀脚本拿不到版本）+ 逐个 `--version`（空则 `-version`）取首行 + MSYS2 常见目录探测（C:\msys64 等 + pacman 可用性）；已知 19 项（node/npm/python/pip/gcc/g++/clang/rustc/cargo/go/java/git/cmake/make/dotnet/php/ruby/perl/docker）。
+- UI `ToolsPanel.tsx`：活动栏新增"工具链"视图——绿/黄/红状态点、版本+路径（tooltip 全路径）、来源标签（PATH/自定义/MSYS2）、缺失工具 chips、重新探测、自定义工具添加（名称+路径，多版本同名并存）+ 移除；配置持久化 `%APPDATA%/NovaIDE/tools.json`。
+- 命令：`工具链：打开工具链侧栏`。
+- 真机 E2E：探测"已发现 13 项 · 缺失 7 项"（node v24.16.0 / Python 3.12.3 / gcc+g++ MSYS2 16.2.0 / rustc+cargo 1.96.0 / openjdk 21 / git 2.56.1 / dotnet 11 / PHP 8.4.22 / msys2 pacman 可用）✔；npm 修复后 11.13.0（npm.cmd）✔；自定义 pythonB 添加→"已发现 14 项"+自定义标签+版本 Python 3.12.3+移除按钮✔。
 
 ### T8 ✅ AI 网关：多 Provider / 配置 / 补全 / 对话 / RAG（2026-12-20）
 - 网关 `ai/gateway.ts`：统一 OpenAI 兼容协议（OpenAI/DeepSeek/Ollama/自定义 base URL）+ **演示模式（mock，离线流式回声）**；SSE 流式解析、`completeOnce` 单次补全；配置持久化到 `%APPDATA%/NovaIDE/ai.json`（新 Rust 命令 `nova_config_dir`，浏览器降级 localStorage）。
@@ -87,7 +93,7 @@
 | T6 | LSP 客户端 + DAP 调试 | ✅ DONE |
 | T7 | 内置终端 xterm.js 多 Shell 分屏 | ✅ DONE |
 | T8 | AI 网关（多 provider/补全/对话/RAG） | ✅ DONE |
-| T9 | 工具链管理器（PATH/自定义/多版本/MSYS2 探测） | ⬜ |
+| T9 | 工具链管理器（PATH/自定义/多版本/MSYS2 探测） | ✅ DONE |
 | T10 | 依赖识别与自动拉取 | ⬜ |
 | T11 | 文档转换 + 编码检测转换 | ⬜ |
 | T12 | GitHub OAuth/克隆/PR/Release/同步 | ⬜ |
@@ -102,7 +108,7 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T9：工具链管理器（PATH/自定义/多版本/MSYS2 探测）。
+- T10：依赖识别与自动拉取。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
 - TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。

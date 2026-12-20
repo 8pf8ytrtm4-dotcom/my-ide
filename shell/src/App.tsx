@@ -166,6 +166,10 @@ export default function App() {
   const toggleInlineCmd = useCallback(() => {
     void toggleInlinePref().then((on) => console.log(`[nova] AI 行内补全：${on ? '开' : '关'}`));
   }, []);
+  const openTools = useCallback(() => {
+    setSidebarView('tools');
+    setSidebarOpen(true);
+  }, []);
 
   // AI 网关：启动加载配置 + 注册行内补全
   useEffect(() => {
@@ -195,11 +199,11 @@ export default function App() {
         windowAction: invokeWindow,
         openFolder, saveActive, splitEditor,
         debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-        openAi, toggleInline: toggleInlineCmd,
+        openAi, toggleInline: toggleInlineCmd, openTools,
       }),
     [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
      debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-     openAi, toggleInlineCmd],
+     openAi, toggleInlineCmd, openTools],
   );
 
   // 全局快捷键：Ctrl+K 面板 / Ctrl+B 侧栏 / Ctrl+S 保存 / Ctrl+O 打开 / Esc 关闭

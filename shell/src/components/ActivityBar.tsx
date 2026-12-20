@@ -1,4 +1,4 @@
-export type SidebarView = 'files' | 'git' | 'ai' | 'plugins';
+export type SidebarView = 'files' | 'git' | 'ai' | 'plugins' | 'tools';
 
 interface Props {
   active: SidebarView;
@@ -23,6 +23,11 @@ const ICONS: Record<SidebarView, JSX.Element> = {
   plugins: (
     <path d="M10 3h4v2.5a1.5 1.5 0 1 0 3 0V6h3a1 1 0 0 1 1 1v3h-2.5a1.5 1.5 0 1 0 0 3H18v3a1 1 0 0 1-1 1h-3v-2.5a1.5 1.5 0 1 0-3 0V17H8a1 1 0 0 1-1-1v-3H4.5a1.5 1.5 0 1 1 0-3H7V7a1 1 0 0 1 1-1h2V3z" />
   ),
+  tools: (
+    <>
+      <path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L4 16.6V20h3.4l4.7-4.7a4.5 4.5 0 0 0 5.6-6L15.4 12 12 8.6l2.7-2.3z" />
+    </>
+  ),
 };
 
 const LABELS: Record<SidebarView, string> = {
@@ -30,6 +35,7 @@ const LABELS: Record<SidebarView, string> = {
   git: '源代码管理',
   ai: 'AI 助手',
   plugins: '插件市场',
+  tools: '工具链',
 };
 
 /** 左侧活动栏：文件 / Git / AI / 插件 */

@@ -1,6 +1,7 @@
 import type { SidebarView } from './ActivityBar';
 import FileTree from './FileTree';
 import AiPanel from './AiPanel';
+import ToolsPanel from './ToolsPanel';
 import type { useWorkspace } from '../useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -16,6 +17,7 @@ const TITLES: Record<SidebarView, string> = {
   git: '源代码管理',
   ai: 'AI 助手',
   plugins: '插件市场',
+  tools: '工具链',
 };
 
 function Placeholder({ text }: { text: string }) {
@@ -74,6 +76,7 @@ export default function Sidebar({ view, width, ws }: Props) {
       {view === 'git' && <Placeholder text={'克隆 / 提交 / PR / Issue 将在 T12 接入 GitHub OAuth 后点亮。'} />}
       {view === 'ai' && <AiPanel ws={ws} />}
       {view === 'plugins' && <Placeholder text={'语言包 / 编译器 / 转换器插件市场将在 T4~T5 接入插件宿主后点亮。'} />}
+      {view === 'tools' && <ToolsPanel />}
     </aside>
   );
 }

@@ -276,6 +276,98 @@ fn term_kill(id: u32) -> Result<(), String> {
     Ok(())
 }
 
+/* ============ 工具链探测（T9）============ */
+
+#[derive(serde::Serialize)]
+struct ToolInfo {
+    name: String,
+    path: Option<String>,
+    version: Option<String>,
+    /// path=PATH 命中 / custom=用户自定义 / msys2=MSYS2 安装 / missing=未安装
+    source: String,
+}
+
+#[derive(serde::Deserialize)]
+struct CustomTool {
+    name: String,
+    path: String,
+}
+
+/// PATH 查找（含 PATHEXT 常见后缀）
+fn which(name: &str) -> Option<String> {
+    let path_var = std::env::var("PATH").ok()?;
+    for dir in path_var.split(';') {
+        if dir.is_empty() {
+            continue;
+        }
+        // 优先带扩展名（npm.cmd 而非无后缀的 npm 脚本）
+        for ext in [".exe", ".cmd", ".bat", ".com", ""] {
+            let p = Path::new(dir).join(format!("{name}{ext}"));
+            if p.is_file() {
+                return Some(p.to_string_lossy().to_string());
+            }
+        }
+    }
+    None
+}
+
+/// 取工具版本（--version，空则试 -version），取首行
+fn tool_version(exe: &str) -> Option<String> {
+    for arg in ["--version", "-version"] {
+        let Ok(out) = Command::new(exe).arg(arg).output() else { continue };
+        let mut s = String::from_utf8_lossy(&out.stdout).to_string();
+        if s.trim().is_empty() {
+            s = String::from_utf8_lossy(&out.stderr).to_string();
+        }
+        if let Some(line) = s.lines().map(str::trim).find(|l| !l.is_empty()) {
+            return Some(line.to_string());
+        }
+    }
+    None
+}
+
+/// 探测已知工具链（PATH）+ 用户自定义 + MSYS2
+#[tauri::command]
+fn tool_detect(custom: Vec<CustomTool>) -> Vec<ToolInfo> {
+    const KNOWN: &[&str] = &[
+        "node", "npm", "python", "pip", "gcc", "g++", "clang", "rustc", "cargo", "go", "java",
+        "git", "cmake", "make", "dotnet", "php", "ruby", "perl", "docker",
+    ];
+    let mut tools: Vec<ToolInfo> = KNOWN
+        .iter()
+        .map(|name| match which(name) {
+            Some(p) => ToolInfo {
+                name: name.to_string(),
+                version: tool_version(&p),
+                path: Some(p),
+                source: "path".to_string(),
+            },
+            None => ToolInfo { name: name.to_string(), path: None, version: None, source: "missing".to_string() },
+        })
+        .collect();
+    for c in &custom {
+        tools.push(ToolInfo {
+            name: c.name.clone(),
+            version: tool_version(&c.path),
+            path: Some(c.path.clone()),
+            source: "custom".to_string(),
+        });
+    }
+    for base in ["C:\\msys64", "D:\\msys64", "C:\\msys32"] {
+        if Path::new(base).is_dir() {
+            let pacman = Path::new(base).join("usr\\bin\\pacman.exe");
+            tools.push(ToolInfo {
+                name: "msys2".to_string(),
+                version: if pacman.is_file() { Some("pacman 可用".to_string()) } else { None },
+                path: Some(base.to_string()),
+                source: "msys2".to_string(),
+            });
+            break;
+        }
+    }
+    tools
+}
+
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -292,7 +384,8 @@ fn main() {
             term_start,
             term_write,
             term_resize,
-            term_kill
+            term_kill,
+            tool_detect
         ])
         .run(tauri::generate_context!())
         .expect("error while running Nova IDE");
