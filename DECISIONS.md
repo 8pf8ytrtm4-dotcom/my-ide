@@ -61,6 +61,13 @@
 - **实测坑**：① `pair.master` 类型是 `Box<dyn MasterPty + Send>`（**无 Sync**），字段类型写错会 E0308；② React StrictMode 双挂载会双建会话 → 挂载 effect 必须做 disposed 竞态回收；③ 面板卸载必须 kill 后端 PTY（只 dispose 前端会漏进程）。
 - **代价**：xterm bundle ~300KB（gzip ~100KB），随前端打包不违核心红线。
 
+## D13. AI 网关：OpenAI 兼容协议单栈 + 离线演示模式（T8）
+- **选择**：所有 provider 走 OpenAI 兼容 `/chat/completions`（OpenAI/DeepSeek/Ollama 的 `/v1` 全兼容），一套 SSE 客户端；另设 `mock` 演示 provider 保证无密钥也能全流程体验与 E2E。
+- **为什么**：不引 SDK（openai/anthropic 包）——核心依赖红线；Ollama 本地即 OpenAI 兼容，覆盖"本地免费"场景；mock 模式让"默认最小安装"开箱可玩。
+- **RAG 起步用关键词检索而非 embedding**：零 API 成本、离线可用、对小工作区足够；向量检索记 TODO（协议与 UI 已按引用 chips 设计，可无痛升级）。
+- **配置存 `%APPDATA%/NovaIDE/ai.json`**（新 Rust 命令 `nova_config_dir`）：随用户不随仓库；浏览器模式降级 localStorage。
+- **实测坑**：monaco 0.58 的 InlineCompletionsProvider 必须实现 `disposeInlineCompletions`（`freeInlineCompletions` 已移除）；Ollama 默认 CORS 拒绝非 localhost 来源，需 `OLLAMA_ORIGINS` [需核实]。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

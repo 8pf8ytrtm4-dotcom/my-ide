@@ -17,6 +17,8 @@ import { ensureLsp } from './lsp/monacoLsp';
 import { useDebugger } from './debug/useDebugger';
 import DebugPanel from './components/DebugPanel';
 import TerminalPanel from './components/TerminalPanel';
+import { setupInlineCompletions, toggleInline as toggleInlinePref } from './ai/inline';
+import { loadConfig } from './ai/gateway';
 import { fs, isTauri } from './fs';
 
 const SIDEBAR_WIDTH = 264;
@@ -156,6 +158,21 @@ export default function App() {
   const toggleDebugPanel = useCallback(() => setDebugVisible((v) => !v), []);
   const toggleTerminal = useCallback(() => setTermVisible((v) => !v), []);
 
+  /* ---------- AI（T8） ---------- */
+  const openAi = useCallback(() => {
+    setSidebarView('ai');
+    setSidebarOpen(true);
+  }, []);
+  const toggleInlineCmd = useCallback(() => {
+    void toggleInlinePref().then((on) => console.log(`[nova] AI 行内补全：${on ? '开' : '关'}`));
+  }, []);
+
+  // AI 网关：启动加载配置 + 注册行内补全
+  useEffect(() => {
+    void loadConfig();
+    setupInlineCompletions();
+  }, []);
+
   /** 调用栈点击 → 跳转到活动编辑器对应行 */
   const revealLine = useCallback(
     (line1: number) => {
@@ -178,9 +195,11 @@ export default function App() {
         windowAction: invokeWindow,
         openFolder, saveActive, splitEditor,
         debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
+        openAi, toggleInline: toggleInlineCmd,
       }),
     [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
-     debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal],
+     debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
+     openAi, toggleInlineCmd],
   );
 
   // 全局快捷键：Ctrl+K 面板 / Ctrl+B 侧栏 / Ctrl+S 保存 / Ctrl+O 打开 / Esc 关闭

@@ -24,6 +24,8 @@ export interface CommandContext {
   debugStepIn: () => void;
   toggleDebugPanel: () => void;
   toggleTerminal: () => void;
+  openAi: () => void;
+  toggleInline: () => void;
 }
 
 export function buildCommands(ctx: CommandContext): Command[] {
@@ -45,12 +47,15 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.debug.togglePanel', title: '调试：显示/隐藏调试面板', category: '调试', run: ctx.toggleDebugPanel },
     // 终端
     { id: 'nova.term.toggle', title: '终端：显示/隐藏终端面板', category: '终端', keybinding: 'Ctrl+`', run: ctx.toggleTerminal },
+    // AI（T8）
+    { id: 'nova.ai.open', title: 'AI：打开 AI 助手侧栏', category: 'AI', keybinding: 'Ctrl+L', run: ctx.openAi },
+    { id: 'nova.ai.inlineToggle', title: 'AI：行内补全 开/关', category: 'AI', run: ctx.toggleInline },
     // 窗口
     { id: 'nova.window.minimize', title: '窗口：最小化', category: '窗口', run: () => ctx.windowAction('minimize') },
     { id: 'nova.window.maximize', title: '窗口：最大化/还原', category: '窗口', run: () => ctx.windowAction('maximize') },
     { id: 'nova.window.close', title: '窗口：关闭', category: '窗口', run: () => ctx.windowAction('close') },
     // 后续任务占位
     { id: 'nova.git.clone', title: '克隆仓库…（T12 实现）', category: 'Git', run: () => {} },
-    { id: 'nova.ai.chat', title: 'AI 对话（T8 实现）', category: 'AI', keybinding: 'Ctrl+L', run: () => {} },
+    { id: 'nova.ai.chat', title: 'AI 对话（已并入 AI 助手侧栏）', category: 'AI', keybinding: 'Ctrl+L', run: ctx.openAi },
   ];
 }

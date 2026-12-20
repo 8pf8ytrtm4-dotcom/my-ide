@@ -1,5 +1,6 @@
 import type { SidebarView } from './ActivityBar';
 import FileTree from './FileTree';
+import AiPanel from './AiPanel';
 import type { useWorkspace } from '../useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -71,7 +72,7 @@ export default function Sidebar({ view, width, ws }: Props) {
         </div>
       )}
       {view === 'git' && <Placeholder text={'克隆 / 提交 / PR / Issue 将在 T12 接入 GitHub OAuth 后点亮。'} />}
-      {view === 'ai' && <Placeholder text={'AI 对话与补全将在 T8 接入（OpenAI / Claude / Ollama 网关）。'} />}
+      {view === 'ai' && <AiPanel ws={ws} />}
       {view === 'plugins' && <Placeholder text={'语言包 / 编译器 / 转换器插件市场将在 T4~T5 接入插件宿主后点亮。'} />}
     </aside>
   );

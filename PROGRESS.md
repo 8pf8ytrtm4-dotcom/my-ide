@@ -3,9 +3,18 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T8 AI 网关（T1~T7 已完成）
+- **进行中**：T9 工具链管理器（T1~T8 已完成）
 
 ## 已完成
+
+### T8 ✅ AI 网关：多 Provider / 配置 / 补全 / 对话 / RAG（2026-12-20）
+- 网关 `ai/gateway.ts`：统一 OpenAI 兼容协议（OpenAI/DeepSeek/Ollama/自定义 base URL）+ **演示模式（mock，离线流式回声）**；SSE 流式解析、`completeOnce` 单次补全；配置持久化到 `%APPDATA%/NovaIDE/ai.json`（新 Rust 命令 `nova_config_dir`，浏览器降级 localStorage）。
+- RAG `ai/rag.ts`：工作区关键词检索（12 行滑窗、词频加权、跳过 node_modules/target/.git、二进制与 >64KB 排除），`buildContext` 注入 `文件:行号` 上下文；无 embedding 依赖即可用（向量检索记 TODO）。
+- 行内补全 `ai/inline.ts`：Monaco InlineCompletionsProvider（monaco 0.58 需 `disposeInlineCompletions`），800ms 节流、行尾非空格才触发，开关持久化。
+- UI `components/AiPanel.tsx`：侧栏 AI 视图——provider 下拉、⚙ 配置表单（baseURL/key/model/补全开关）、流式对话气泡、RAG 引用 chips（点击开文件）、建索引/清空、消息 localStorage 持久化。
+- 命令：`AI：打开 AI 助手侧栏 (Ctrl+L)`、`AI：行内补全 开/关`。
+- 真机 E2E：AI 侧栏渲染 ✔、mock 流式回复 ✔、自动索引"索引 2 文件" ✔、RAG 上下文注入（greet 查询命中 hello.hello:1/:13）✔、引用 chips ✔、编辑器输入 `zzzz` 后 ghost text `/* TODO: AI 补全（演示模式示意） */` ✔。
+- [需核实] 真实 provider（OpenAI/DeepSeek/Ollama）HTTP 路径代码就绪但未用真实密钥验证；Ollama 需设 `OLLAMA_ORIGINS` 放行。
 
 ### T7 ✅ 内置终端 xterm.js 多 Shell 分屏（2026-12-20）
 - Rust：`portable-pty 0.8`（ConPTY）——`term_start/term_write/term_resize/term_kill`，输出经 `term-data/term-eof` 事件 base64 转发；支持 cmd/PowerShell/pwsh/bash，cwd=工作区根。
@@ -77,7 +86,7 @@
 | T5 | 语言包插件(TextMate+Tree-sitter) + 后缀识别 | ✅ DONE |
 | T6 | LSP 客户端 + DAP 调试 | ✅ DONE |
 | T7 | 内置终端 xterm.js 多 Shell 分屏 | ✅ DONE |
-| T8 | AI 网关（多 provider/补全/对话/RAG） | ⬜ |
+| T8 | AI 网关（多 provider/补全/对话/RAG） | ✅ DONE |
 | T9 | 工具链管理器（PATH/自定义/多版本/MSYS2 探测） | ⬜ |
 | T10 | 依赖识别与自动拉取 | ⬜ |
 | T11 | 文档转换 + 编码检测转换 | ⬜ |
@@ -93,6 +102,7 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T8：AI 网关（多 provider/配置/补全/对话/RAG）。
+- T9：工具链管理器（PATH/自定义/多版本/MSYS2 探测）。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
+- TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。

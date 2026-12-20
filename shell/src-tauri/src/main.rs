@@ -175,6 +175,15 @@ fn proc_stop(id: u32) -> Result<(), String> {
     Ok(())
 }
 
+/// 用户配置目录（%APPDATA%/NovaIDE，AI 配置等持久化）
+#[tauri::command]
+fn nova_config_dir() -> Option<String> {
+    let base = std::env::var("APPDATA").ok()?;
+    let dir = Path::new(&base).join("NovaIDE");
+    fs::create_dir_all(&dir).ok()?;
+    Some(dir.to_string_lossy().to_string())
+}
+
 /* ============ 终端 PTY（T7 内置终端）============ */
 
 struct TermHandle {
@@ -273,6 +282,7 @@ fn main() {
             pick_folder,
             nova_root,
             nova_workspace,
+            nova_config_dir,
             read_dir,
             read_file,
             write_file,
