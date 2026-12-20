@@ -1,8 +1,13 @@
 import type { SidebarView } from './ActivityBar';
+import FileTree from './FileTree';
+import type { useWorkspace } from '../useWorkspace';
+
+type Workspace = ReturnType<typeof useWorkspace>;
 
 interface Props {
   view: SidebarView;
   width: number;
+  ws: Workspace;
 }
 
 const TITLES: Record<SidebarView, string> = {
@@ -14,30 +19,56 @@ const TITLES: Record<SidebarView, string> = {
 
 function Placeholder({ text }: { text: string }) {
   return (
-    <div className="px-4 py-6 text-[12px] leading-6 text-[var(--fg-dim)]">
-      <div className="mb-2 text-[13px] font-medium text-[var(--fg)]">T2 壳预览</div>
+    <div className="whitespace-pre-wrap px-4 py-6 text-[12px] leading-6 text-[var(--fg-dim)]">
       {text}
     </div>
   );
 }
 
-/** 侧栏：文件/Git/AI/插件 四个视图（T3 起接入真实数据） */
-export default function Sidebar({ view, width }: Props) {
+/** 侧栏：文件树（T3）/ Git / AI / 插件 */
+export default function Sidebar({ view, width, ws }: Props) {
   return (
-    <aside
-      className="glass shrink-0 overflow-y-auto border-r transition-nova"
-      style={{ width }}
-    >
+    <aside className="glass shrink-0 overflow-y-auto border-r transition-nova" style={{ width }}>
       <div className="flex h-10 items-center justify-between px-4">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-dim)]">
           {TITLES[view]}
         </span>
-        <button className="transition-nova rounded-md px-1.5 text-[var(--fg-dim)] hover:bg-[var(--hover)]" title="更多操作">
-          …
-        </button>
+        {view === 'files' && ws.root && (
+          <button
+            onClick={() => void ws.openFolder()}
+            title="打开文件夹"
+            className="transition-nova rounded-md px-1.5 text-[var(--fg-dim)] hover:bg-[var(--hover)] hover:text-[var(--fg)]"
+          >
+            ↻
+          </button>
+        )}
       </div>
+
       {view === 'files' && (
-        <Placeholder text={'文件树与读写将在 T3 接入（Monaco + 工作区 FS）。\n当前仅展示壳布局：活动栏 → 侧栏 → 编辑区 → 状态栏。'} />
+        <div className="pb-3">
+          {!ws.root ? (
+            <div className="px-4 py-2">
+              <button
+                onClick={() => void ws.openFolder()}
+                className="transition-nova w-full rounded-lg border border-[var(--border)] bg-[var(--accent-soft)] px-3 py-2 text-[12px] text-[var(--fg)] hover:border-[var(--accent)]"
+              >
+                打开文件夹…（Ctrl+O）
+              </button>
+              <div className="mt-3 px-1 text-[11px] leading-5 text-[var(--fg-dim)]">
+                选择一个工作区目录，文件树将展示其结构；点击文件在编辑器中打开，Ctrl+S 保存。
+              </div>
+            </div>
+          ) : (
+            ws.tree && (
+              <FileTree
+                node={ws.tree}
+                activePath={ws.activePath}
+                onToggle={(n) => void ws.toggleDir(n)}
+                onOpenFile={(p) => void ws.openFile(p)}
+              />
+            )
+          )}
+        </div>
       )}
       {view === 'git' && <Placeholder text={'克隆 / 提交 / PR / Issue 将在 T12 接入 GitHub OAuth 后点亮。'} />}
       {view === 'ai' && <Placeholder text={'AI 对话与补全将在 T8 接入（OpenAI / Claude / Ollama 网关）。'} />}

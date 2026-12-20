@@ -3,10 +3,17 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T3 编辑器集成（T1、T2 已完成）
+- **进行中**：T4 插件宿主（T1~T3 已完成）
 
 ## 已完成
 
+### T3 ✅ Monaco 编辑器 + Tab/分屏 + 文件树读写（2026-12-20）
+- Rust 侧自定义命令：`pick_folder`(rfd) / `read_dir`(目录优先排序) / `read_file`(UTF-8 lossy, 4MB 限) / `write_file`。
+- 前端：`fs.ts`（Tauri invoke + 浏览器 mock /demo 工作区降级）、`useWorkspace.ts`（目录树懒加载、文档缓存、编辑器分组状态机）、`FileTree.tsx`、`EditorArea.tsx`（Tab 条+脏点+关闭、分组分屏）、`editor/monacoSetup.ts`。
+- 快捷键：Ctrl+O 打开、Ctrl+S 保存、Ctrl+\ 分屏、Ctrl+K/B 沿用；命令面板同步补齐。
+- 修复：Monaco 主题色禁 alpha（rgba 崩溃白屏）→ 硬编码 #RRGGBB 三色板；monaco 0.58 exports 映射 → 改用包根入口 `monaco-editor`；`Ctrl+\` 未绑全局 → 已补。
+- 验证（浏览器 4 轮 PASS）：树加载→打开 main.c→Monaco 语法高亮→编辑脏点→Ctrl+S 消点→Ctrl+\ 双分组→控制台零错误。
+- [需核实] 真实磁盘读写与原生目录对话框：Rust 命令代码就绪，待桌面窗口人工点验（浏览器环境走 mock）。
 ### T2 ✅ 毛玻璃窗口壳 + 主题系统 + 命令面板（2026-12-20）
 - 技术：Tauri 2（cargo 修复后定稿）+ React 18 + Tailwind 4 + Vite 6。
 - 结构：`shell/{index.html,vite.config.ts,src/,src-tauri/}`，npm workspace `@nova/shell`。
@@ -27,7 +34,7 @@
 | --- | --- | --- |
 | T1 | monorepo(core/plugins/{languages,compilers,ai,converters}/installer/docs) + 插件协议 v1 | ✅ DONE |
 | T2 | 毛玻璃窗口壳 + 主题系统 | ✅ DONE |
-| T3 | Monaco/CodeMirror + Tab/分屏 + 文件树 | ⬜ |
+| T3 | Monaco/CodeMirror + Tab/分屏 + 文件树 | ✅ DONE |
 | T4 | 插件宿主：schema/生命周期/权限沙箱 | ⬜ |
 | T5 | 语言包插件(TextMate+Tree-sitter) + 后缀识别 | ⬜ |
 | T6 | LSP 客户端 + DAP 调试 | ⬜ |
@@ -48,4 +55,4 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T3：Monaco 编辑器 + Tab/分屏 + 文件树读写（工作区 FS 走 @nova/core）。
+- T4：插件宿主（manifest schema、加载/卸载/生命周期、权限沙箱）。

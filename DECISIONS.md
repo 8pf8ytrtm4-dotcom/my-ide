@@ -32,6 +32,12 @@
 - **rustup 组件"假安装"**：`rust-std`/`cargo` 都出现"up to date 但文件缺失"（toolchain 目录里没有对应文件），修复一律是 `rustup component remove X && rustup component add X`，配合 `RUSTUP_DIST_SERVER=https://rsproxy.cn`。
 - **GitHub**：`github.com` 主站被墙（超时），`api.github.com` 可达；`ghproxy.com` 已死，可用代理是 `gh-proxy.com`（git smart HTTP 实测通）。
 
+## D8. 编辑器选 Monaco（T3）
+- **选择**：`monaco-editor@0.58` npm 包根入口 `monaco-editor`（含 css/html/json/ts 语言注册）+ 手动 worker 装配（`monaco-editor/editor/editor.worker?worker`）。
+- **为什么**：VS Code 同源、语法高亮/多 Tab/分屏成熟；0.58 的 package exports 把子路径映射到 `esm/vs/*`，旧教程的 `esm/vs/...` 写法在 bundler 解析下会失败（实测），故走根入口。
+- **红线**：主题颜色必须 #RRGGBB（Monaco 拒绝 alpha，实测白屏崩溃）；语言包完整覆盖留给 T5 插件，不内置。
+- **代价**：bundle ~4.3MB（gzip 1.1MB），仅开发/首屏一次性成本，核心 <30MB 红线不受影响（Monaco 随前端打包，非"全家桶下载"）。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

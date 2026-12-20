@@ -4,10 +4,13 @@ interface Props {
   theme: ThemeId;
   themeLabel: string;
   onCycleTheme: () => void;
+  workspace?: string;
+  activeFile?: string;
+  dirty?: boolean;
 }
 
 /** 底栏：状态 / 编码 / 分支 / 主题 */
-export default function StatusBar({ theme, themeLabel, onCycleTheme }: Props) {
+export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, activeFile, dirty }: Props) {
   return (
     <footer className="glass flex h-6 shrink-0 items-center justify-between border-t px-3 text-[11px] text-[var(--fg-dim)]">
       <div className="flex items-center gap-4">
@@ -20,7 +23,13 @@ export default function StatusBar({ theme, themeLabel, onCycleTheme }: Props) {
           </svg>
           main
         </span>
-        <span>工作区未打开</span>
+        <span>{workspace ? `工作区：${workspace}` : '工作区未打开'}</span>
+        {activeFile && (
+          <span className="flex items-center gap-1.5 text-[var(--fg)]">
+            {dirty && <span className="h-2 w-2 rounded-full bg-[var(--accent)]" title="未保存" />}
+            {activeFile}
+          </span>
+        )}
         <span className="text-[var(--ok)]">● Core 就绪</span>
       </div>
       <div className="flex items-center gap-4">
