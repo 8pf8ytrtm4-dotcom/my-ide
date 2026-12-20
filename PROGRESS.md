@@ -3,9 +3,16 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T7 内置终端（T1~T6 已完成）
+- **进行中**：T8 AI 网关（T1~T7 已完成）
 
 ## 已完成
+
+### T7 ✅ 内置终端 xterm.js 多 Shell 分屏（2026-12-20）
+- Rust：`portable-pty 0.8`（ConPTY）——`term_start/term_write/term_resize/term_kill`，输出经 `term-data/term-eof` 事件 base64 转发；支持 cmd/PowerShell/pwsh/bash，cwd=工作区根。
+- 前端：`ipc/term.ts`（与 proc.ts 同构的监听分发）+ `components/TerminalPanel.tsx`（xterm + FitAddon，会话 Tab、Shell 下拉、左右分屏、焦点槽高亮、ResizeObserver 自动 fit、关闭面板回收全部 PTY）。
+- 交互：Ctrl+` 开关（全局快捷键 + 命令面板"终端：显示/隐藏终端面板"）；面板在调试面板下方。
+- 真机 E2E：开面板自动 1 个会话 ✔、`echo hello-nova-777` 回显 ✔、cwd=c:\IDE\demo-workspace ✔、◫分屏出双终端（CMD 2+CMD 3）✔、关闭分屏回收会话 ✔。
+- **修复的两个真实坑**：① React StrictMode 双挂载会建 2 个会话 → 挂载 effect 加 disposed 竞态守卫（撤销即回收）；② 面板卸载原先只 dispose 前端不 kill 后端 → 卸载时统一 `term.kill`。另：portable-pty 的 master 是 `Box<dyn MasterPty + Send>`（无 Sync），类型要写对。
 
 ### T6 ✅ LSP 客户端 + DAP 调试（2026-12-20）
 - 进程桥（Rust）：`proc_start/proc_write/proc_stop` 字节桥 + base64 经 `proc-data/proc-eof` 事件转发（stdout/stderr 独立线程）。
@@ -69,7 +76,7 @@
 | T4 | 插件宿主：schema/生命周期/权限沙箱 | ✅ DONE |
 | T5 | 语言包插件(TextMate+Tree-sitter) + 后缀识别 | ✅ DONE |
 | T6 | LSP 客户端 + DAP 调试 | ✅ DONE |
-| T7 | 内置终端 xterm.js 多 Shell 分屏 | ⬜ |
+| T7 | 内置终端 xterm.js 多 Shell 分屏 | ✅ DONE |
 | T8 | AI 网关（多 provider/补全/对话/RAG） | ⬜ |
 | T9 | 工具链管理器（PATH/自定义/多版本/MSYS2 探测） | ⬜ |
 | T10 | 依赖识别与自动拉取 | ⬜ |
@@ -86,6 +93,6 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T7：内置终端 xterm.js 多 Shell 分屏。
+- T8：AI 网关（多 provider/配置/补全/对话/RAG）。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。

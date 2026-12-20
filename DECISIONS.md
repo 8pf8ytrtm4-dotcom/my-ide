@@ -55,6 +55,12 @@
 - **为什么**：协议帧简单（Content-Length 分帧），自写 ~200 行可控零依赖；Rust 进程管理保证子进程生命周期与 Tauri 同源。
 - **实测坑**：① Tauri 2 capability 系统——renderer 调 `event.listen` 需要 `core:event:allow-listen`，默认 capabilities 不含，必须建 `src-tauri/capabilities/default.json` 声明 `core:default`（否则 LSP/DAP 数据通道全被拒）；② npm workspace 聚合目录的 `package.json` 带 `type:module`，其下所有 `.js` 被 Node 当 ESM 解析，插件脚本用 `require` 会崩 → 演示适配器用 `.cjs` 后缀；③ DAP 适配器可能不发 `initialized` 事件 → `Promise.race([initialized, sleep(800)])` 兜底；DAP 请求 15s 超时防 UI 卡"启动中"。
 
+## D12. 终端：portable-pty(ConPTY) + xterm.js（T7）
+- **选择**：Rust `portable-pty 0.8`（WezTerm 出品，Windows 走 ConPTY）+ 前端 `@xterm/xterm` + `@xterm/addon-fit`。
+- **为什么**：portable-pty 是纯 Rust 抽象（Win/Unix 同 API），无需 winpty；xterm.js 是 VS Code 同款终端渲染。数据走与 LSP/DAP 相同的 base64 事件通道（复用 proc.ts 模式）。
+- **实测坑**：① `pair.master` 类型是 `Box<dyn MasterPty + Send>`（**无 Sync**），字段类型写错会 E0308；② React StrictMode 双挂载会双建会话 → 挂载 effect 必须做 disposed 竞态回收；③ 面板卸载必须 kill 后端 PTY（只 dispose 前端会漏进程）。
+- **代价**：xterm bundle ~300KB（gzip ~100KB），随前端打包不违核心红线。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

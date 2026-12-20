@@ -16,6 +16,7 @@ import { ensureTextMate } from './langs/textmate';
 import { ensureLsp } from './lsp/monacoLsp';
 import { useDebugger } from './debug/useDebugger';
 import DebugPanel from './components/DebugPanel';
+import TerminalPanel from './components/TerminalPanel';
 import { fs, isTauri } from './fs';
 
 const SIDEBAR_WIDTH = 264;
@@ -28,6 +29,8 @@ export default function App() {
   /** 未识别扩展名（需要安装语言包） */
   const [unknownExt, setUnknownExt] = useState<string | null>(null);
   const [debugVisible, setDebugVisible] = useState(false);
+  /** 终端面板显隐（T7） */
+  const [termVisible, setTermVisible] = useState(false);
   /** LSP 状态（状态栏指示） */
   const [lsp, setLsp] = useState<{ status: 'off' | 'ready' | 'error'; lang?: string; msg?: string }>({ status: 'off' });
   const ws = useWorkspace();
@@ -151,6 +154,7 @@ export default function App() {
     void dbg.stepIn();
   }, [dbg]);
   const toggleDebugPanel = useCallback(() => setDebugVisible((v) => !v), []);
+  const toggleTerminal = useCallback(() => setTermVisible((v) => !v), []);
 
   /** 调用栈点击 → 跳转到活动编辑器对应行 */
   const revealLine = useCallback(
@@ -173,10 +177,10 @@ export default function App() {
         toggleSidebar, cycleTheme, openPalette,
         windowAction: invokeWindow,
         openFolder, saveActive, splitEditor,
-        debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel,
+        debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
       }),
     [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
-     debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel],
+     debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal],
   );
 
   // 全局快捷键：Ctrl+K 面板 / Ctrl+B 侧栏 / Ctrl+S 保存 / Ctrl+O 打开 / Esc 关闭
@@ -199,6 +203,9 @@ export default function App() {
       } else if (ctrl && e.key === '\\') {
         e.preventDefault();
         ws.split();
+      } else if (ctrl && e.key === '`') {
+        e.preventDefault();
+        setTermVisible((v) => !v);
       } else if (e.shiftKey && e.key === 'F5') {
         e.preventDefault();
         debugStop();
@@ -312,6 +319,7 @@ export default function App() {
             onStackClick={revealLine}
           />
         )}
+        {termVisible && <TerminalPanel cwd={ws.root ?? undefined} onClose={() => setTermVisible(false)} />}
         <StatusBar
           theme={theme}
           themeLabel={themeLabel}

@@ -175,6 +175,98 @@ fn proc_stop(id: u32) -> Result<(), String> {
     Ok(())
 }
 
+/* ============ 终端 PTY（T7 内置终端）============ */
+
+struct TermHandle {
+    master: Box<dyn portable_pty::MasterPty + Send>,
+    writer: Box<dyn Write + Send>,
+    child: Box<dyn portable_pty::Child + Send + Sync>,
+}
+
+static TERMS: Mutex<Option<HashMap<u32, TermHandle>>> = Mutex::new(None);
+static NEXT_TERM_ID: AtomicU32 = AtomicU32::new(1);
+
+/// 启动终端会话（ConPTY），输出经 `term-data` 事件以 base64 转发
+#[tauri::command]
+fn term_start(app: tauri::AppHandle, shell: Option<String>, cwd: Option<String>) -> Result<u32, String> {
+    let program = match shell.as_deref() {
+        Some("powershell") => "powershell.exe".to_string(),
+        Some("pwsh") => "pwsh.exe".to_string(),
+        Some("bash") => "bash.exe".to_string(),
+        Some("cmd") | None => std::env::var("COMSPEC").unwrap_or_else(|_| "cmd.exe".to_string()),
+        Some(other) => other.to_string(),
+    };
+    let pair = portable_pty::native_pty_system()
+        .openpty(portable_pty::PtySize { rows: 30, cols: 100, pixel_width: 0, pixel_height: 0 })
+        .map_err(|e| e.to_string())?;
+    let mut cmd = portable_pty::CommandBuilder::new(&program);
+    if let Some(dir) = cwd {
+        cmd.cwd(dir);
+    }
+    let slave = pair.slave;
+    let child = slave.spawn_command(cmd).map_err(|e| format!("启动终端失败 {program}: {e}"))?;
+    drop(slave);
+    let mut reader = pair.master.try_clone_reader().map_err(|e| e.to_string())?;
+    let writer = pair.master.take_writer().map_err(|e| e.to_string())?;
+    let id = NEXT_TERM_ID.fetch_add(1, Ordering::SeqCst);
+
+    thread::spawn(move || {
+        let mut buf = [0u8; 8192];
+        loop {
+            match reader.read(&mut buf) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => {
+                    let _ = app.emit("term-data", serde_json::json!({ "id": id, "data": b64(&buf[..n]) }));
+                }
+            }
+        }
+        let _ = app.emit("term-eof", serde_json::json!({ "id": id }));
+    });
+
+    TERMS
+        .lock()
+        .unwrap()
+        .get_or_insert_with(HashMap::new)
+        .insert(id, TermHandle { master: pair.master, writer, child });
+    Ok(id)
+}
+
+/// 向终端写入按键/输入（base64）
+#[tauri::command]
+fn term_write(id: u32, data: String) -> Result<(), String> {
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data.as_bytes())
+        .map_err(|e| e.to_string())?;
+    let mut guard = TERMS.lock().unwrap();
+    let map = guard.as_mut().ok_or("无终端会话")?;
+    let t = map.get_mut(&id).ok_or(format!("终端不存在: {id}"))?;
+    t.writer.write_all(&bytes).map_err(|e| e.to_string())?;
+    t.writer.flush().map_err(|e| e.to_string())
+}
+
+/// 终端窗口尺寸变化（ConPTY resize）
+#[tauri::command]
+fn term_resize(id: u32, cols: u16, rows: u16) -> Result<(), String> {
+    let guard = TERMS.lock().unwrap();
+    let map = guard.as_ref().ok_or("无终端会话")?;
+    let t = map.get(&id).ok_or(format!("终端不存在: {id}"))?;
+    t.master
+        .resize(portable_pty::PtySize { rows, cols, pixel_width: 0, pixel_height: 0 })
+        .map_err(|e| e.to_string())
+}
+
+/// 关闭终端会话（kill 子进程，master/drop 触发 EOF）
+#[tauri::command]
+fn term_kill(id: u32) -> Result<(), String> {
+    let mut guard = TERMS.lock().unwrap();
+    if let Some(map) = guard.as_mut() {
+        if let Some(mut t) = map.remove(&id) {
+            let _ = t.child.kill();
+        }
+    }
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -186,7 +278,11 @@ fn main() {
             write_file,
             proc_start,
             proc_write,
-            proc_stop
+            proc_stop,
+            term_start,
+            term_write,
+            term_resize,
+            term_kill
         ])
         .run(tauri::generate_context!())
         .expect("error while running Nova IDE");

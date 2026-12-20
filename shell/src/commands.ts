@@ -23,6 +23,7 @@ export interface CommandContext {
   debugNext: () => void;
   debugStepIn: () => void;
   toggleDebugPanel: () => void;
+  toggleTerminal: () => void;
 }
 
 export function buildCommands(ctx: CommandContext): Command[] {
@@ -42,6 +43,8 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.debug.stepIn', title: '调试：单步进入', category: '调试', keybinding: 'F11', run: ctx.debugStepIn },
     { id: 'nova.debug.stop', title: '调试：停止', category: '调试', keybinding: 'Shift+F5', run: ctx.debugStop },
     { id: 'nova.debug.togglePanel', title: '调试：显示/隐藏调试面板', category: '调试', run: ctx.toggleDebugPanel },
+    // 终端
+    { id: 'nova.term.toggle', title: '终端：显示/隐藏终端面板', category: '终端', keybinding: 'Ctrl+`', run: ctx.toggleTerminal },
     // 窗口
     { id: 'nova.window.minimize', title: '窗口：最小化', category: '窗口', run: () => ctx.windowAction('minimize') },
     { id: 'nova.window.maximize', title: '窗口：最大化/还原', category: '窗口', run: () => ctx.windowAction('maximize') },
