@@ -3,10 +3,16 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T1 初始化 monorepo + 插件协议 v1 + 关联 GitHub 仓库
+- **进行中**：T2 毛玻璃窗口壳 + 主题系统（T1 已完成）
 
 ## 已完成
-（暂无）
+### T1 ✅ monorepo + 插件协议 v1 + GitHub 关联（2026-12-20）
+- 目录：`core/ plugins/{languages,compilers,ai,converters}/ installer/ docs/`，npm workspaces，根 tsconfig references。
+- 协议 v1：`core/src/protocol/{types,validate,index}.ts`（零依赖校验器，返回全部错误）+ `docs/plugin-protocol-v1.md`。
+- `@nova/core` CoreEngine：注册/依赖检查/按后缀语言识别（最长后缀优先）。
+- 构建：`build.cmd`（tsc -b）通过；`run.cmd` → demo 输出校验/注册/识别全流程 ✔。
+- GitHub：origin → `https://gh-proxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`，main 已推送 `0d3b096`；PAT 存 Windows 凭据管理器（host gh-proxy.com）。
+- 修复：rustup cargo 组件损坏（remove/add）；全局 insteadOf 指向失效 ghproxy.com（本仓库用绝对 URL 绕开）。
 
 ## 任务队列
 | # | 任务 | 状态 |

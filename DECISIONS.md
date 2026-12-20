@@ -14,8 +14,8 @@
 - **红线**：权限白名单、懒加载 activationEvents、可回退 update.source 写进协议，不是可选项。
 
 ## D3. 桌面壳：Tauri（优先）/ Electron（降级）
-- **状态**：待 T2 前定稿。[需核实] 本机 rustup 的 cargo 组件损坏（`stable-x86_64-pc-windows-msvc` 缺 cargo.exe，rustup 报 "up to date" 但文件不存在），正在 remove/add 修复；VS2022 Community（含 VC 工具链）已安装，Tauri 前提具备。
-- **倾向**：Tauri——安装包 ~10MB 级、内存低、WebView2 在 Win10/11 通常自带，最贴合"核心 <30MB"红线。
+- **状态（T2 定稿）**：Tauri。rustup cargo 组件已修复（`rustup component remove/add cargo` → cargo 1.96.0 可用），VS2022 Community（含 VC 工具链）已安装，cargo/crates.io 与 npm 均可达 [需核实：static.crates.io 实测见 D7]。
+- **选择**：Tauri——安装包 ~10MB 级、内存低、WebView2 在 Win10/11 通常自带，最贴合"核心 <30MB"红线。
 - **降级方案**：cargo 若无法修复（网络/镜像问题），改用 Electron（开发快、node-pty/pty 原生模块生态成熟），代价是分发体积 ~100MB+，需在 README 说明并靠"最小安装"缓解。**绝不因壳选型阻塞任务队列。**
 - **Rust 源码下载慢**：用 `RUSTUP_DIST_SERVER=https://rsproxy.cn` 镜像（国内）。
 
