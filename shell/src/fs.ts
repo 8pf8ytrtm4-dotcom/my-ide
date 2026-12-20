@@ -28,7 +28,7 @@ const mockFiles = new Map<string, string>([
   ['/demo/app.py', 'def greet(name: str) -> str:\n    return f"Hello, {name}!"\n\n\nprint(greet("Nova"))\n'],
   [
     '/demo/hello.hello',
-    '// Hello 语言示例（TextMate 高亮）\nfn greet(name) {\n  let msg = "Hello, " + name\n  print(msg)\n}\n\n# 关键字: fn let if else while return import true false\ngreet("Nova")\n',
+    '// Hello 语言示例（TextMate 高亮）\nfn greet(name) {\n  let msg = "Hello, " + name\n  print(msg)\n}\n\n# TODO: 补充更多示例\ngreet("Nova")\n',
   ],
   ['/demo/notes.xyz', '这个扩展名没有任何语言包 —— 应触发“安装语言包”提示。\n'],
 ]);

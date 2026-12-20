@@ -14,7 +14,11 @@
         "id": "hello",
         "extensions": [".hello"],
         "aliases": ["Hello Lang"],
-        "textmate": "syntaxes/hello.tmLanguage.json"
+        "textmate": "syntaxes/hello.tmLanguage.json",
+        "lsp": {
+          "command": "node",
+          "args": ["${pluginRoot}/server/hello-lsp.js"]
+        }
       }
     ],
     "commands": [

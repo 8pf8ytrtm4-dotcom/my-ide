@@ -7,10 +7,11 @@ interface Props {
   workspace?: string;
   activeFile?: string;
   dirty?: boolean;
+  lsp?: { status: 'off' | 'ready' | 'error'; lang?: string; msg?: string };
 }
 
 /** 底栏：状态 / 编码 / 分支 / 主题 */
-export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, activeFile, dirty }: Props) {
+export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, activeFile, dirty, lsp }: Props) {
   return (
     <footer className="glass flex h-6 shrink-0 items-center justify-between border-t px-3 text-[11px] text-[var(--fg-dim)]">
       <div className="flex items-center gap-4">
@@ -31,6 +32,16 @@ export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, 
           </span>
         )}
         <span className="text-[var(--ok)]">● Core 就绪</span>
+        {lsp && lsp.status === 'ready' && (
+          <span className="text-[var(--ok)]" title={`语言服务已连接：${lsp.lang}`}>
+            LSP {lsp.lang}
+          </span>
+        )}
+        {lsp && lsp.status === 'error' && (
+          <span className="max-w-[320px] truncate text-[var(--danger)]" title={lsp.msg ?? ''}>
+            LSP ✗ {lsp.msg ?? lsp.lang}
+          </span>
+        )}
       </div>
       <div className="flex items-center gap-4">
         <span>UTF-8</span>

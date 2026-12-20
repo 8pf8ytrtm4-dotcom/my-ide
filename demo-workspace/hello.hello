@@ -1,0 +1,15 @@
+// Nova IDE 演示工作区：Hello 语言示例
+// 打开方式：F5（调试）/ Ctrl+K（命令面板）/ 点击行号槽（断点）
+
+fn greet(name) {
+  let msg = "Hello, " + name
+  print(msg)
+}
+
+fn add(a, b) {
+  // TODO: 支持更多运算
+  let sum = a + b
+  return sum
+}
+
+greet("Nova")

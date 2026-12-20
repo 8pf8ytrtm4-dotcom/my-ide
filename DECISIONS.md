@@ -50,6 +50,11 @@
 - **实测坑（写给未来的自己）**：① monaco 0.58 主题 trie 按 '.' 走路径 → provider 只能传**最内层 scope**；② 模型 tokenization 要求 state 为真值且有 clone()/equals()（返回 null 会静默降级为全灰 plaintext，且不报错）；③ `editor.tokenize()` API 与模型渲染走两条路径，调试必须看 DOM 的 mtk class 而不是 tokenize() 输出。
 - **Tree-sitter**：monaco 0.58 已内置 tree-sitter 后端（`treeSitterTokenizationImpl`）但未暴露公开 API [需核实]，wasm grammar 按需下载管线推迟，协议字段 `treeSitter` 保留。
 
+## D11. LSP/DAP 技术栈（T6）
+- **选择**：自写 JSON-RPC over stdio 客户端（`FramedConnection` 分帧，LSP/DAP 共用）+ Rust 侧 `proc_*` 字节桥（base64 经事件转发）；不引现成 LSP 客户端库。
+- **为什么**：协议帧简单（Content-Length 分帧），自写 ~200 行可控零依赖；Rust 进程管理保证子进程生命周期与 Tauri 同源。
+- **实测坑**：① Tauri 2 capability 系统——renderer 调 `event.listen` 需要 `core:event:allow-listen`，默认 capabilities 不含，必须建 `src-tauri/capabilities/default.json` 声明 `core:default`（否则 LSP/DAP 数据通道全被拒）；② npm workspace 聚合目录的 `package.json` 带 `type:module`，其下所有 `.js` 被 Node 当 ESM 解析，插件脚本用 `require` 会崩 → 演示适配器用 `.cjs` 后缀；③ DAP 适配器可能不发 `initialized` 事件 → `Promise.race([initialized, sleep(800)])` 兜底；DAP 请求 15s 超时防 UI 卡"启动中"。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

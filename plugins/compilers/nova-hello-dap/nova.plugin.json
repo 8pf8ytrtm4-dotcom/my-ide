@@ -1,0 +1,22 @@
+{
+  "protocol": 1,
+  "id": "nova.debug.hello",
+  "name": "Hello 语言调试（演示适配器）",
+  "version": "0.1.0",
+  "publisher": "nova",
+  "description": "DAP 演示适配器：行级步进 + 断点 + 变量查看（不做完整语义执行，仅演示调试管线）",
+  "engines": { "nova": ">=0.1.0" },
+  "activationEvents": ["onStartup"],
+  "contributes": {
+    "debuggers": [
+      {
+        "type": "hello",
+        "label": "Hello 语言调试（演示适配器）",
+        "command": "node",
+        "args": ["${pluginRoot}/server/hello-dap.cjs"],
+        "extensions": [".hello"]
+      }
+    ]
+  },
+  "permissions": []
+}

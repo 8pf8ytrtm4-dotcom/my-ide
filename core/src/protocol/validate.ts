@@ -62,9 +62,20 @@ export function validateManifest(raw: unknown): ValidationResult {
       errors.push('contributes 必须是对象');
     } else {
       const c = m.contributes as Record<string, unknown>;
-      for (const key of ['commands', 'keybindings', 'languages', 'themes', 'settings', 'views']) {
+      for (const key of ['commands', 'keybindings', 'languages', 'themes', 'settings', 'views', 'debuggers']) {
         if (c[key] !== undefined && !Array.isArray(c[key])) {
           errors.push(`contributes.${key} 必须是数组`);
+        }
+      }
+      if (Array.isArray(c.debuggers)) {
+        for (const d of c.debuggers) {
+          const g = d as { type?: unknown; label?: unknown; command?: unknown; extensions?: unknown };
+          if (typeof g.type !== 'string' || !g.type) errors.push('contributes.debuggers[].type 缺失');
+          if (typeof g.label !== 'string') errors.push('contributes.debuggers[].label 缺失');
+          if (typeof g.command !== 'string') errors.push('contributes.debuggers[].command 缺失');
+          if (!Array.isArray(g.extensions) || !g.extensions.every((e) => typeof e === 'string' && e.startsWith('.'))) {
+            errors.push(`调试器 ${String(g.type)} 的 extensions 必须是以 . 开头的非空数组`);
+          }
         }
       }
       if (Array.isArray(c.commands)) {

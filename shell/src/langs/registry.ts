@@ -17,6 +17,15 @@ export interface LangHit {
   lsp?: { command: string; args?: string[] };
 }
 
+export interface DebuggerHit {
+  type: string;
+  label: string;
+  command: string;
+  args?: string[];
+  pluginRoot: string;
+  ext: string;
+}
+
 /** 浏览器调试用内嵌语言包（与 plugins/languages/nova-hello-lang 同步维护） */
 const EMBEDDED: { manifest: NovaManifest; root: string } = {
   root: '/nova/plugins/languages/nova-hello-lang',
@@ -37,12 +46,14 @@ const EMBEDDED: { manifest: NovaManifest; root: string } = {
 
 class LangRegistry {
   private byExt = new Map<string, LangHit>();
+  private debuggers: DebuggerHit[] = [];
   private packs = new Map<string, NovaManifest>();
 
   /** 扫描插件目录（每个子目录含 nova.plugin.json）；浏览器模式用内嵌包 */
   async scan(pluginRoots: string[]): Promise<number> {
     this.byExt.clear();
     this.packs.clear();
+    this.debuggers = [];
     if (!isTauri) {
       this.absorb(EMBEDDED.root, EMBEDDED.manifest);
       return 1;
@@ -92,6 +103,14 @@ class LangRegistry {
         }
       }
     }
+    for (const d of m.contributes?.debuggers ?? []) {
+      for (const ext of d.extensions) {
+        this.debuggers.push({
+          type: d.type, label: d.label, command: d.command, args: d.args,
+          pluginRoot: root, ext: ext.toLowerCase(),
+        });
+      }
+    }
   }
 
   /** 最长后缀优先 */
@@ -106,6 +125,16 @@ class LangRegistry {
 
   listPacks(): NovaManifest[] {
     return [...this.packs.values()];
+  }
+
+  /** 按最长后缀匹配调试器（DAP） */
+  detectDebugger(fileName: string): DebuggerHit | undefined {
+    const lower = fileName.toLowerCase();
+    let best: DebuggerHit | undefined;
+    for (const d of this.debuggers) {
+      if (lower.endsWith(d.ext) && (!best || d.ext.length > best.ext.length)) best = d;
+    }
+    return best;
   }
 }
 

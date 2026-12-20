@@ -13,6 +13,9 @@ import { useWorkspace } from './useWorkspace';
 import { monaco, registerNovaThemes, languageFor } from './editor/monacoSetup';
 import { langRegistry } from './langs/registry';
 import { ensureTextMate } from './langs/textmate';
+import { ensureLsp } from './lsp/monacoLsp';
+import { useDebugger } from './debug/useDebugger';
+import DebugPanel from './components/DebugPanel';
 import { fs, isTauri } from './fs';
 
 const SIDEBAR_WIDTH = 264;
@@ -24,7 +27,11 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   /** 未识别扩展名（需要安装语言包） */
   const [unknownExt, setUnknownExt] = useState<string | null>(null);
+  const [debugVisible, setDebugVisible] = useState(false);
+  /** LSP 状态（状态栏指示） */
+  const [lsp, setLsp] = useState<{ status: 'off' | 'ready' | 'error'; lang?: string; msg?: string }>({ status: 'off' });
   const ws = useWorkspace();
+  const dbg = useDebugger();
   const langCache = useRef(new Map<string, string>());
 
   useEffect(() => {
@@ -52,6 +59,21 @@ export default function App() {
     })();
   }, []);
 
+  // NOVA_WORKSPACE 自动工作区（E2E 冒烟 / 开发免选目录）
+  useEffect(() => {
+    if (!isTauri) return;
+    void (async () => {
+      try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        const p = await invoke<string | null>('nova_workspace');
+        if (p) await ws.openPath(p);
+      } catch (e) {
+        console.warn('[nova] 自动工作区打开失败', e);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /** 打开文件前接线语言：插件注册表 → TextMate → 内置回退 → 未识别提示 */
   const ensureLanguage = useCallback(async (path: string): Promise<string> => {
     const name = path.split(/[\\/]/).pop() ?? path;
@@ -62,6 +84,17 @@ export default function App() {
           await ensureTextMate(hit.langId, () => fs.readFile(`${hit.pluginRoot}/${hit.grammarPath}`));
         } else if (!monaco.languages.getLanguages().some((l) => l.id === hit.langId)) {
           monaco.languages.register({ id: hit.langId });
+        }
+        // LSP：语言包声明了服务器则启动（必须 await——否则模型挂载早于
+        // wired 注册，didOpen 丢失，服务器永远不推送诊断）
+        if (hit.lsp && isTauri) {
+          try {
+            await ensureLsp(hit, hit.langId, ws.root);
+            setLsp({ status: 'ready', lang: hit.langId });
+          } catch (e) {
+            console.warn('[nova] LSP 启动失败', e);
+            setLsp({ status: 'error', lang: hit.langId, msg: e instanceof Error ? e.message : String(e) });
+          }
         }
         setUnknownExt(null);
         return hit.langId;
@@ -77,7 +110,7 @@ export default function App() {
     const ext = /\.([^.]+)$/.exec(name)?.[1];
     setUnknownExt(ext ? `.${ext}` : null);
     return 'plaintext';
-  }, []);
+  }, [ws.root]);
 
   const openFile = useCallback(
     async (path: string) => {
@@ -101,14 +134,49 @@ export default function App() {
   const saveActive = useCallback(() => void ws.saveFile(), [ws]);
   const splitEditor = useCallback(() => ws.split(), [ws]);
 
+  /* ---------- 调试 ---------- */
+  const debugStart = useCallback(() => {
+    setDebugVisible(true);
+    if (dbg.state.status === 'stopped') void dbg.cont();
+    else if (dbg.state.status === 'idle' && ws.activePath) void dbg.launch(ws.activePath, ws.root);
+  }, [dbg, ws.activePath, ws.root]);
+
+  const debugStop = useCallback(() => void dbg.stop(), [dbg]);
+  const debugNext = useCallback(() => {
+    setDebugVisible(true);
+    void dbg.next();
+  }, [dbg]);
+  const debugStepIn = useCallback(() => {
+    setDebugVisible(true);
+    void dbg.stepIn();
+  }, [dbg]);
+  const toggleDebugPanel = useCallback(() => setDebugVisible((v) => !v), []);
+
+  /** 调用栈点击 → 跳转到活动编辑器对应行 */
+  const revealLine = useCallback(
+    (line1: number) => {
+      const editor = monaco.editor
+        .getEditors()
+        .find((e) => e.getModel()?.uri.path.replace(/^\//, '') === (ws.activePath ?? '').replace(/\\/g, '/')) 
+        ?? monaco.editor.getEditors()[0];
+      const model = editor?.getModel();
+      if (!editor || !model) return;
+      editor.setPosition({ lineNumber: line1, column: 1 });
+      editor.revealLineInCenter(line1);
+    },
+    [ws.activePath],
+  );
+
   const commands = useMemo(
     () =>
       buildCommands({
         toggleSidebar, cycleTheme, openPalette,
         windowAction: invokeWindow,
         openFolder, saveActive, splitEditor,
+        debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel,
       }),
-    [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor],
+    [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
+     debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel],
   );
 
   // 全局快捷键：Ctrl+K 面板 / Ctrl+B 侧栏 / Ctrl+S 保存 / Ctrl+O 打开 / Esc 关闭
@@ -131,13 +199,25 @@ export default function App() {
       } else if (ctrl && e.key === '\\') {
         e.preventDefault();
         ws.split();
+      } else if (e.shiftKey && e.key === 'F5') {
+        e.preventDefault();
+        debugStop();
+      } else if (e.key === 'F5') {
+        e.preventDefault();
+        debugStart();
+      } else if (e.key === 'F10') {
+        e.preventDefault();
+        debugNext();
+      } else if (e.key === 'F11') {
+        e.preventDefault();
+        debugStepIn();
       } else if (e.key === 'Escape') {
         setPaletteOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleSidebar, ws]);
+  }, [toggleSidebar, ws, debugStart, debugNext, debugStepIn, debugStop]);
 
   const themeLabel = THEMES.find((t) => t.id === theme)?.label ?? '暗色';
   const activeDoc = ws.activePath ? ws.docs[ws.activePath] : undefined;
@@ -202,12 +282,14 @@ export default function App() {
                       isActive={g.active === ws.activePath}
                       showCloseGroup={ws.groups.length > 1}
                       langFor={langFor}
+                      breakpoints={g.active ? dbg.breakpoints[g.active] : undefined}
                       onActivate={() => ws.focusGroup(g.id)}
                       onSetActive={ws.setActive}
                       onCloseFile={ws.closeFile}
                       onCloseGroup={() => ws.closeGroup(g.id)}
                       onChange={ws.updateDoc}
                       onFocus={() => ws.focusGroup(g.id)}
+                      onToggleBreakpoint={(p, l) => void dbg.toggleBreakpoint(p, l)}
                     />
                   </div>
                 ))
@@ -219,6 +301,17 @@ export default function App() {
             </div>
           </main>
         </div>
+        {debugVisible && (
+          <DebugPanel
+            state={dbg.state}
+            onContinue={debugStart}
+            onNext={debugNext}
+            onStepIn={debugStepIn}
+            onStop={debugStop}
+            onClose={() => setDebugVisible(false)}
+            onStackClick={revealLine}
+          />
+        )}
         <StatusBar
           theme={theme}
           themeLabel={themeLabel}
@@ -226,6 +319,7 @@ export default function App() {
           workspace={ws.root ? ws.root.split(/[\\/]/).filter(Boolean).pop() ?? ws.root : undefined}
           activeFile={activeDoc?.name}
           dirty={activeDoc?.dirty ?? false}
+          lsp={lsp}
         />
       </div>
       <CommandPalette open={paletteOpen} commands={commands} onClose={() => setPaletteOpen(false)} />

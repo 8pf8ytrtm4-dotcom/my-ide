@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { languageFor, monaco, themeFor } from '../editor/monacoSetup';
 import type { EditorGroup, FileDoc } from '../useWorkspace';
+import { attachModelIfLsp } from '../lsp/monacoLsp';
+import { breakpointDecorations } from '../debug/useDebugger';
 
 /** 模块级模型缓存：同一文件多分组共享，关闭 Tab 不销毁（保留撤销历史） */
 const models = new Map<string, monaco.editor.ITextModel>();
@@ -10,15 +12,17 @@ interface HostProps {
   doc: FileDoc;
   theme: string;
   langId: string;
+  breakpoints?: Set<number>;
   onChange: (path: string, content: string) => void;
   onFocus: () => void;
+  onToggleBreakpoint: (path: string, line0: number) => void;
 }
 
-function MonacoHost({ path, doc, theme, langId, onChange, onFocus }: HostProps) {
+function MonacoHost({ path, doc, theme, langId, breakpoints, onChange, onFocus, onToggleBreakpoint }: HostProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
-  const handlers = useRef({ onChange, onFocus });
-  handlers.current = { onChange, onFocus };
+  const handlers = useRef({ onChange, onFocus, onToggleBreakpoint, path });
+  handlers.current = { onChange, onFocus, onToggleBreakpoint, path };
 
   // 创建编辑器（一次）
   useEffect(() => {
@@ -33,22 +37,35 @@ function MonacoHost({ path, doc, theme, langId, onChange, onFocus }: HostProps) 
       padding: { top: 10 },
       renderLineHighlight: 'line',
       smoothScrolling: true,
+      glyphMargin: true,
     });
     editorRef.current = editor;
     const sub = editor.onDidChangeModelContent(() => {
       const m = editor.getModel();
-      if (m) handlers.current.onChange(path, m.getValue());
+      // 用最新 path（切换文件后闭包里的旧 path 会写错文档）
+      if (m) handlers.current.onChange(handlers.current.path, m.getValue());
+    });
+    // 断点：点击行号槽（glyph margin）
+    const mouseSub = editor.onMouseDown((e) => {
+      if (
+        e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN &&
+        e.target.position &&
+        handlers.current.onToggleBreakpoint
+      ) {
+        handlers.current.onToggleBreakpoint(handlers.current.path, e.target.position.lineNumber - 1);
+      }
     });
     editor.onDidFocusEditorText(() => handlers.current.onFocus());
     return () => {
       sub.dispose();
+      mouseSub.dispose();
       editor.dispose();
       editorRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 切换文件 → 挂载对应模型
+  // 切换文件 → 挂载对应模型 + LSP didOpen
   useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
@@ -58,8 +75,20 @@ function MonacoHost({ path, doc, theme, langId, onChange, onFocus }: HostProps) 
       models.set(path, model);
     }
     if (editor.getModel() !== model) editor.setModel(model);
+    void attachModelIfLsp(model);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, langId]);
+
+  // 断点装饰（按模型挂载）
+  useEffect(() => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    if (!editor || !model) return;
+    let ids = editor.deltaDecorations([], breakpointDecorations(breakpoints));
+    return () => {
+      ids = editor.deltaDecorations(ids, []);
+    };
+  }, [path, breakpoints]);
 
   // 主题切换
   useEffect(() => {
@@ -76,18 +105,20 @@ interface Props {
   isActive: boolean;
   showCloseGroup: boolean;
   langFor: (path: string) => string;
+  breakpoints?: Set<number>;
   onActivate: () => void;
   onSetActive: (groupId: number, path: string) => void;
   onCloseFile: (path: string) => void;
   onCloseGroup: () => void;
   onChange: (path: string, content: string) => void;
   onFocus: () => void;
+  onToggleBreakpoint: (path: string, line0: number) => void;
 }
 
 /** 编辑器分组：Tab 条 + Monaco，支持多分组分屏 */
 export default function EditorArea({
-  group, docs, theme, isActive, showCloseGroup, langFor,
-  onActivate, onSetActive, onCloseFile, onCloseGroup, onChange, onFocus,
+  group, docs, theme, isActive, showCloseGroup, langFor, breakpoints,
+  onActivate, onSetActive, onCloseFile, onCloseGroup, onChange, onFocus, onToggleBreakpoint,
 }: Props) {
   const activeDoc = group.active ? docs[group.active] : undefined;
 
@@ -152,8 +183,10 @@ export default function EditorArea({
             doc={activeDoc}
             theme={theme}
             langId={langFor(group.active)}
+            breakpoints={breakpoints}
             onChange={onChange}
             onFocus={onFocus}
+            onToggleBreakpoint={onToggleBreakpoint}
           />
         ) : (
           <div className="flex h-full items-center justify-center text-[12px] text-[var(--fg-dim)]">

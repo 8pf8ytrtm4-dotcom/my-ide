@@ -78,6 +78,18 @@ export interface NovaViewContribution {
   icon?: string;
 }
 
+/** 贡献点：调试器适配（DAP） */
+export interface NovaDebuggerContribution {
+  /** 调试器类型 id（如 hello/cpp/node） */
+  type: string;
+  label: string;
+  /** DAP 服务器启动命令（args 支持 ${pluginRoot} 占位） */
+  command: string;
+  args?: string[];
+  /** 适用文件扩展名（如 [".hello"]） */
+  extensions: string[];
+}
+
 export interface NovaContributes {
   commands?: NovaCommandContribution[];
   keybindings?: NovaKeybindingContribution[];
@@ -85,6 +97,7 @@ export interface NovaContributes {
   themes?: NovaThemeContribution[];
   settings?: NovaSettingContribution[];
   views?: NovaViewContribution[];
+  debuggers?: NovaDebuggerContribution[];
 }
 
 /** 激活事件（懒加载：命中才 activate，核心不预载任何插件） */

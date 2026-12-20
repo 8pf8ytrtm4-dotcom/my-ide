@@ -63,16 +63,24 @@ export function useWorkspace() {
     };
   }, []);
 
+  /** 直接打开指定目录（NOVA_WORKSPACE 自动工作区 / E2E） */
+  const openPath = useCallback(
+    async (dir: string) => {
+      setRoot(dir);
+      const node: TreeNode = {
+        name: dirName(dir), path: dir, is_dir: true, size: 0, expanded: false, loaded: false,
+      };
+      setTree(await loadChildren(node));
+      return dir;
+    },
+    [loadChildren],
+  );
+
   const openFolder = useCallback(async () => {
     const dir = await fs.pickFolder();
     if (!dir) return null;
-    setRoot(dir);
-    const node: TreeNode = {
-      name: dirName(dir), path: dir, is_dir: true, size: 0, expanded: false, loaded: false,
-    };
-    setTree(await loadChildren(node));
-    return dir;
-  }, [loadChildren]);
+    return openPath(dir);
+  }, [openPath]);
 
   const toggleDir = useCallback(
     async (node: TreeNode) => {
@@ -178,7 +186,7 @@ export function useWorkspace() {
 
   return {
     root, tree, docs, activePath, groups,
-    openFolder, toggleDir, openFile, updateDoc, saveFile, closeFile,
+    openFolder, openPath, toggleDir, openFile, updateDoc, saveFile, closeFile,
     setActive, split, closeGroup, focusGroup,
   };
 }

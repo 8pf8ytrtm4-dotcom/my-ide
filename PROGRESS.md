@@ -3,9 +3,20 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T6 LSP + DAP（T1~T5 已完成）
+- **进行中**：T7 内置终端（T1~T6 已完成）
 
 ## 已完成
+
+### T6 ✅ LSP 客户端 + DAP 调试（2026-12-20）
+- 进程桥（Rust）：`proc_start/proc_write/proc_stop` 字节桥 + base64 经 `proc-data/proc-eof` 事件转发（stdout/stderr 独立线程）。
+- 分帧：`shell/src/ipc/framed.ts` `FramedConnection`（Content-Length 帧，LSP/DAP 共用）。
+- LSP 客户端：`lsp/client.ts`（initialize 握手、request/notify、didOpen/didChange/didClose、completion/hover/definition、publishDiagnostics）+ `lsp/monacoLsp.ts`（幂等启动、Monaco provider 注册、诊断→setModelMarkers、模型挂载同步）。
+- DAP 客户端：`dap/client.ts`（同构分帧、15s 请求超时兜底）+ `debug/useDebugger.ts`（launch/断点/继续/单步/停止/调用栈/变量）+ `components/DebugPanel.tsx`（输出/调用栈/变量三栏、F5/F10/F11/Shift+F5）。
+- 协议 v1 新增 `contributes.debuggers[]`（type/label/command/extensions），validate + JSON Schema 同步。
+- 演示插件：`nova-hello-lang` 增加 `lsp` 贡献点（hello-lsp.js：TODO 诊断/补全/hover/definition）；新增 `plugins/compilers/nova-hello-dap`（hello-dap.cjs：行级步进+断点+朴素变量）。
+- **真机 E2E（Computer Use 全程验证）**：状态栏 `LSP hello` 绿色 ✔、TODO 行诊断波浪线 ✔、F5 启动调试停在 entry ✔、调用栈 greet:4 ✔、F10 单步到 greet:6 ✔、变量面板显示 `msg` ✔、Shift+F5 干净结束 ✔。
+- **修复的三个真实坑**：① Tauri 2 默认 capabilities 不含 `core:event:allow-listen`，renderer 调 `listen()` 被拒 → 新增 `src-tauri/capabilities/default.json`（`core:default`）；② T1 的 `plugins/*/package.json` 带 `type:module`，`.js` 调试适配器被当 ESM 崩溃 → 改名 `.cjs`；③ HMR 热更新瞬时白屏 → 整页刷新恢复（非代码错误）。
+- 已知缺口：补全/悬停/跳转真机只验了诊断（管线同源，功能已实现）；DAP 演示适配器变量为朴素解析（`<未求值: ...>` 属预期）；演示 LSP/DAP 依赖系统 node（T17 需随包 JS runtime，记 TODO）。
 
 ### T5 ✅ 语言包插件（TextMate）+ 后缀识别 + 安装提示（2026-12-20）
 - 依赖定稿：`vscode-textmate@9` + `vscode-oniguruma(wasm)`（弃 monaco-textmate：依赖老旧 onigasm 且 CJS 引 node:path）。
@@ -57,7 +68,7 @@
 | T3 | Monaco/CodeMirror + Tab/分屏 + 文件树 | ✅ DONE |
 | T4 | 插件宿主：schema/生命周期/权限沙箱 | ✅ DONE |
 | T5 | 语言包插件(TextMate+Tree-sitter) + 后缀识别 | ✅ DONE |
-| T6 | LSP 客户端 + DAP 调试 | ⬜ |
+| T6 | LSP 客户端 + DAP 调试 | ✅ DONE |
 | T7 | 内置终端 xterm.js 多 Shell 分屏 | ⬜ |
 | T8 | AI 网关（多 provider/补全/对话/RAG） | ⬜ |
 | T9 | 工具链管理器（PATH/自定义/多版本/MSYS2 探测） | ⬜ |
@@ -75,5 +86,6 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T6：LSP 客户端（补全/跳转/诊断/悬停）+ DAP 调试适配。
+- T7：内置终端 xterm.js 多 Shell 分屏。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
+- TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。

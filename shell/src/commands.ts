@@ -18,6 +18,11 @@ export interface CommandContext {
   openFolder: () => void;
   saveActive: () => void;
   splitEditor: () => void;
+  debugStart: () => void;
+  debugStop: () => void;
+  debugNext: () => void;
+  debugStepIn: () => void;
+  toggleDebugPanel: () => void;
 }
 
 export function buildCommands(ctx: CommandContext): Command[] {
@@ -31,6 +36,12 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.view.split', title: '向右分屏（编辑器分组）', category: '视图', keybinding: 'Ctrl+\\', run: ctx.splitEditor },
     // 外观
     { id: 'nova.theme.cycle', title: '切换主题（暗/亮/高对比）', category: '外观', keybinding: 'Ctrl+K Ctrl+T', run: ctx.cycleTheme },
+    // 调试
+    { id: 'nova.debug.start', title: '调试：启动/继续（当前文件）', category: '调试', keybinding: 'F5', run: ctx.debugStart },
+    { id: 'nova.debug.next', title: '调试：单步跳过', category: '调试', keybinding: 'F10', run: ctx.debugNext },
+    { id: 'nova.debug.stepIn', title: '调试：单步进入', category: '调试', keybinding: 'F11', run: ctx.debugStepIn },
+    { id: 'nova.debug.stop', title: '调试：停止', category: '调试', keybinding: 'Shift+F5', run: ctx.debugStop },
+    { id: 'nova.debug.togglePanel', title: '调试：显示/隐藏调试面板', category: '调试', run: ctx.toggleDebugPanel },
     // 窗口
     { id: 'nova.window.minimize', title: '窗口：最小化', category: '窗口', run: () => ctx.windowAction('minimize') },
     { id: 'nova.window.maximize', title: '窗口：最大化/还原', category: '窗口', run: () => ctx.windowAction('maximize') },
