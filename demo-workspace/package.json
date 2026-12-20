@@ -1,0 +1,12 @@
+{
+  "name": "nova-demo-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Nova IDE 演示工作区（T10 依赖拉取示例）",
+  "dependencies": {
+    "left-pad": "^1.3.0"
+  },
+  "devDependencies": {
+    "minimist": "^1.2.8"
+  }
+}

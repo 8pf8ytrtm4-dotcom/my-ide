@@ -33,6 +33,8 @@ export default function App() {
   const [debugVisible, setDebugVisible] = useState(false);
   /** 终端面板显隐（T7） */
   const [termVisible, setTermVisible] = useState(false);
+  /** 待投递到终端的命令（T10 依赖拉取） */
+  const [termPendingCmd, setTermPendingCmd] = useState<string | null>(null);
   /** LSP 状态（状态栏指示） */
   const [lsp, setLsp] = useState<{ status: 'off' | 'ready' | 'error'; lang?: string; msg?: string }>({ status: 'off' });
   const ws = useWorkspace();
@@ -170,6 +172,15 @@ export default function App() {
     setSidebarView('tools');
     setSidebarOpen(true);
   }, []);
+  const openDeps = useCallback(() => {
+    setSidebarView('deps');
+    setSidebarOpen(true);
+  }, []);
+  /** 在内置终端执行命令（打开面板并投递，T10） */
+  const runCmdInTerminal = useCallback((cmd: string) => {
+    setTermVisible(true);
+    setTermPendingCmd(cmd);
+  }, []);
 
   // AI 网关：启动加载配置 + 注册行内补全
   useEffect(() => {
@@ -199,11 +210,11 @@ export default function App() {
         windowAction: invokeWindow,
         openFolder, saveActive, splitEditor,
         debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-        openAi, toggleInline: toggleInlineCmd, openTools,
+        openAi, toggleInline: toggleInlineCmd, openTools, openDeps,
       }),
     [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
      debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-     openAi, toggleInlineCmd, openTools],
+     openAi, toggleInlineCmd, openTools, openDeps],
   );
 
   // 全局快捷键：Ctrl+K 面板 / Ctrl+B 侧栏 / Ctrl+S 保存 / Ctrl+O 打开 / Esc 关闭
@@ -275,7 +286,7 @@ export default function App() {
               }
             }}
           />
-          {sidebarOpen && <Sidebar view={sidebarView} width={SIDEBAR_WIDTH} ws={wsView} />}
+          {sidebarOpen && <Sidebar view={sidebarView} width={SIDEBAR_WIDTH} ws={wsView} onRunCmd={runCmdInTerminal} />}
           <main className="flex min-w-0 flex-1 flex-col">
             {unknownExt && hasTabs && (
               <div className="glass flex shrink-0 items-center gap-3 border-b px-4 py-1.5 text-[12px] text-[var(--fg-dim)]">
@@ -342,7 +353,14 @@ export default function App() {
             onStackClick={revealLine}
           />
         )}
-        {termVisible && <TerminalPanel cwd={ws.root ?? undefined} onClose={() => setTermVisible(false)} />}
+        {termVisible && (
+          <TerminalPanel
+            cwd={ws.root ?? undefined}
+            onClose={() => setTermVisible(false)}
+            pendingCmd={termPendingCmd}
+            onPendingConsumed={() => setTermPendingCmd(null)}
+          />
+        )}
         <StatusBar
           theme={theme}
           themeLabel={themeLabel}

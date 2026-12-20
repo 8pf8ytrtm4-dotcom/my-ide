@@ -2,6 +2,7 @@ import type { SidebarView } from './ActivityBar';
 import FileTree from './FileTree';
 import AiPanel from './AiPanel';
 import ToolsPanel from './ToolsPanel';
+import DepsPanel from './DepsPanel';
 import type { useWorkspace } from '../useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -10,6 +11,8 @@ interface Props {
   view: SidebarView;
   width: number;
   ws: Workspace;
+  /** 依赖面板 → 在终端执行命令 */
+  onRunCmd: (cmd: string) => void;
 }
 
 const TITLES: Record<SidebarView, string> = {
@@ -18,6 +21,7 @@ const TITLES: Record<SidebarView, string> = {
   ai: 'AI 助手',
   plugins: '插件市场',
   tools: '工具链',
+  deps: '依赖',
 };
 
 function Placeholder({ text }: { text: string }) {
@@ -28,8 +32,8 @@ function Placeholder({ text }: { text: string }) {
   );
 }
 
-/** 侧栏：文件树（T3）/ Git / AI / 插件 */
-export default function Sidebar({ view, width, ws }: Props) {
+/** 侧栏：文件树（T3）/ Git / AI / 插件 / 工具链 / 依赖 */
+export default function Sidebar({ view, width, ws, onRunCmd }: Props) {
   return (
     <aside className="glass shrink-0 overflow-y-auto border-r transition-nova" style={{ width }}>
       <div className="flex h-10 items-center justify-between px-4">
@@ -77,6 +81,7 @@ export default function Sidebar({ view, width, ws }: Props) {
       {view === 'ai' && <AiPanel ws={ws} />}
       {view === 'plugins' && <Placeholder text={'语言包 / 编译器 / 转换器插件市场将在 T4~T5 接入插件宿主后点亮。'} />}
       {view === 'tools' && <ToolsPanel />}
+      {view === 'deps' && <DepsPanel ws={ws} onRunCmd={onRunCmd} />}
     </aside>
   );
 }

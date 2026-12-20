@@ -27,6 +27,7 @@ export interface CommandContext {
   openAi: () => void;
   toggleInline: () => void;
   openTools: () => void;
+  openDeps: () => void;
 }
 
 export function buildCommands(ctx: CommandContext): Command[] {
@@ -53,6 +54,8 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.ai.inlineToggle', title: 'AI：行内补全 开/关', category: 'AI', run: ctx.toggleInline },
     // 工具链（T9）
     { id: 'nova.tools.open', title: '工具链：打开工具链侧栏（探测 PATH/自定义/MSYS2）', category: '工具链', run: ctx.openTools },
+    // 依赖（T10）
+    { id: 'nova.deps.open', title: '依赖：识别清单并在终端拉取', category: '依赖', run: ctx.openDeps },
     // 窗口
     { id: 'nova.window.minimize', title: '窗口：最小化', category: '窗口', run: () => ctx.windowAction('minimize') },
     { id: 'nova.window.maximize', title: '窗口：最大化/还原', category: '窗口', run: () => ctx.windowAction('maximize') },

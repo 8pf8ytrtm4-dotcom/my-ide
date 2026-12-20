@@ -74,6 +74,11 @@
 - **实测坑**：PATH 查找必须**优先带扩展名**（.exe/.cmd/.bat）——否则 `npm` 命中 `C:\Program Files\nodejs\npm`（无后缀 sh 脚本），`--version` 无输出。版本解析对 `--version` 失败的工具降级试 `-version`（java 8 兼容），再取首行非空。
 - **多版本**：同名自定义条目与 PATH 条目并存（source 标签区分），MVP 不做版本切换执行，留 T16 安装器联动。
 
+## D15. 依赖拉取复用内置终端（T10）
+- **选择**：`▶ 拉取` 不另造输出窗，直接把安装命令投递到 T7 终端面板执行（`pendingCmd` 机制），用户可见实时输出、可交互（输密码/确认）。
+- **为什么**：安装命令本质是 shell 任务，PTY 已具备；单一执行通道避免"后台静默安装"的信任问题——**MVP 显式点击触发，不做打开工作区即自动安装**。
+- **实测坑**：① ConPTY 写入的回车必须是 `\r`（`\n` 只产生换行不执行命令）；② pendingCmd 与面板首建会话在 StrictMode 下竞态——投递 effect 必须等 `slots/sessions` 就绪且用 ref 保证单次写入，否则命令会丢或重复。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

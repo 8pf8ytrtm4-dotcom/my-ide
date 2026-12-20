@@ -20,6 +20,9 @@ interface Instance {
 interface Props {
   cwd?: string;
   onClose: () => void;
+  /** 外部投递的命令（依赖面板“拉取”→ 打开终端执行），消费后置空 */
+  pendingCmd?: string | null;
+  onPendingConsumed?: () => void;
 }
 
 const SHELLS = [
@@ -38,7 +41,7 @@ const TERM_THEME = {
 };
 
 /** 内置终端面板：多会话 Tab + 左右分屏（T7） */
-export default function TerminalPanel({ cwd, onClose }: Props) {
+export default function TerminalPanel({ cwd, onClose, pendingCmd, onPendingConsumed }: Props) {
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   /** 可见分屏槽位（1 个 = 单终端，2 个 = 左右分屏），值为会话 id */
   const [slots, setSlots] = useState<(number | null)[]>([null]);
@@ -119,6 +122,30 @@ export default function TerminalPanel({ cwd, onClose }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** 外部命令投递（依赖拉取）：等自动会话就绪后单次写入，避免与建会话竞态 */
+  const consumedCmdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!pendingCmd) {
+      consumedCmdRef.current = null;
+      return;
+    }
+    if (consumedCmdRef.current === pendingCmd) return;
+    const sid = slots[0] ?? slots[1] ?? sessions[0]?.id ?? null;
+    if (sid == null) return; // 等自动创建的会话就位
+    consumedCmdRef.current = pendingCmd;
+    void (async () => {
+      try {
+        // ConPTY 回车是 \r（\n 只是换行不触发执行）
+        await term.write(sid, `${pendingCmd}\r`);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      } finally {
+        onPendingConsumed?.();
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingCmd, slots, sessions]);
 
   /** 会话挂载/换槽：把 xterm DOM 挪到对应槽位并 fit */
   useEffect(() => {

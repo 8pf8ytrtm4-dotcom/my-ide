@@ -3,9 +3,17 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T10 依赖识别与自动拉取（T1~T9 已完成）
+- **进行中**：T11 文档转换+编码（T1~T10 已完成）
 
 ## 已完成
+
+### T10 ✅ 依赖识别与自动拉取（2026-12-20）
+- 扫描器 `deps/scan.ts`：工作区根目录识别 7 种清单——package.json / requirements.txt / Cargo.toml / go.mod / composer.json / Gemfile / pom.xml，各自解析器（JSON、行解析、TOML 段、go require 块、Maven dependency 正则）+ 对应拉取命令。
+- UI：活动栏新增"依赖"视图（`DepsPanel`）——清单卡片（生态标签/依赖 chips@版本/命令行预览）+ `▶ 拉取` 一键执行；命令面板"依赖：识别清单并在终端拉取"。
+- 拉取链路复用 T7 终端：App `runCmdInTerminal` → 打开终端面板 → `pendingCmd` 投递 → 写入活跃会话（cwd=工作区根）。
+- 真机 E2E：demo-workspace 加 `package.json`（left-pad+minimist）→ "1 个清单 · 2 个依赖" + chips ✔ → 点 ▶拉取 → 终端打开并**真实执行 `npm install`**（npm 输出 deprecated 警告，left-pad 下载中）✔。
+- **修复的两个真实坑**：① pendingCmd 与面板自动建会话 StrictMode 竞态 → 等会话就绪+ref 单次投递（不自建会话）；② **ConPTY 回车是 `\r` 不是 `\n`**（`\n` 只换行不执行）。
+- 决策：MVP 为"点击拉取"（显式触发），非打开工作区即自动安装（避免意外执行网络安装）；pyproject/CMakeLists 未解析记 TODO。
 
 ### T9 ✅ 工具链管理器：PATH / 自定义 / 多版本 / MSYS2 探测（2026-12-20）
 - Rust `tool_detect(custom)`：PATH 手工扫描（PATHEXT 后缀，**优先带扩展名**——否则 npm 命中无后缀脚本拿不到版本）+ 逐个 `--version`（空则 `-version`）取首行 + MSYS2 常见目录探测（C:\msys64 等 + pacman 可用性）；已知 19 项（node/npm/python/pip/gcc/g++/clang/rustc/cargo/go/java/git/cmake/make/dotnet/php/ruby/perl/docker）。
@@ -94,7 +102,7 @@
 | T7 | 内置终端 xterm.js 多 Shell 分屏 | ✅ DONE |
 | T8 | AI 网关（多 provider/补全/对话/RAG） | ✅ DONE |
 | T9 | 工具链管理器（PATH/自定义/多版本/MSYS2 探测） | ✅ DONE |
-| T10 | 依赖识别与自动拉取 | ⬜ |
+| T10 | 依赖识别与自动拉取 | ✅ DONE |
 | T11 | 文档转换 + 编码检测转换 | ⬜ |
 | T12 | GitHub OAuth/克隆/PR/Release/同步 | ⬜ |
 | T13 | 自动更新（可回退） | ⬜ |
@@ -108,7 +116,8 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T10：依赖识别与自动拉取。
+- T11：文档转换引擎 + 编码检测转换。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
 - TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。
+- TODO：依赖扫描补 pyproject.toml / CMakeLists（当前仅识别 7 种清单）。
