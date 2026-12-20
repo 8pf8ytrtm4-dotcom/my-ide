@@ -3,6 +3,8 @@ dist/
 *.tsbuildinfo
 out/
 release/
+target/
+dist-types/
 .cache/
 .env
 *.log

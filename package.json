@@ -5,6 +5,7 @@
   "description": "Nova IDE - 现代化、多语言、插件化、AI 驱动的桌面 IDE",
   "workspaces": [
     "core",
+    "shell",
     "installer",
     "plugins/languages",
     "plugins/compilers",

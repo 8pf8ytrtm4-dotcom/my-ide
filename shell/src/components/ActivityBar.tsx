@@ -1,0 +1,60 @@
+export type SidebarView = 'files' | 'git' | 'ai' | 'plugins';
+
+interface Props {
+  active: SidebarView;
+  onSelect: (v: SidebarView) => void;
+}
+
+const ICONS: Record<SidebarView, JSX.Element> = {
+  files: (
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+  ),
+  git: (
+    <>
+      <circle cx="6" cy="6" r="2.4" />
+      <circle cx="6" cy="18" r="2.4" />
+      <circle cx="18" cy="8" r="2.4" />
+      <path d="M6 8.4v7.2M18 10.4c0 4-4 3.6-8 5.2" />
+    </>
+  ),
+  ai: (
+    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z" />
+  ),
+  plugins: (
+    <path d="M10 3h4v2.5a1.5 1.5 0 1 0 3 0V6h3a1 1 0 0 1 1 1v3h-2.5a1.5 1.5 0 1 0 0 3H18v3a1 1 0 0 1-1 1h-3v-2.5a1.5 1.5 0 1 0-3 0V17H8a1 1 0 0 1-1-1v-3H4.5a1.5 1.5 0 1 1 0-3H7V7a1 1 0 0 1 1-1h2V3z" />
+  ),
+};
+
+const LABELS: Record<SidebarView, string> = {
+  files: '文件',
+  git: '源代码管理',
+  ai: 'AI 助手',
+  plugins: '插件市场',
+};
+
+/** 左侧活动栏：文件 / Git / AI / 插件 */
+export default function ActivityBar({ active, onSelect }: Props) {
+  return (
+    <nav className="glass flex w-12 shrink-0 flex-col items-center gap-1 border-r py-2">
+      {(Object.keys(ICONS) as SidebarView[]).map((view) => (
+        <button
+          key={view}
+          title={LABELS[view]}
+          onClick={() => onSelect(view)}
+          className={`transition-nova relative flex h-10 w-10 items-center justify-center rounded-xl ${
+            active === view
+              ? 'bg-[var(--accent-soft)] text-[var(--fg)]'
+              : 'text-[var(--fg-dim)] hover:bg-[var(--hover)] hover:text-[var(--fg)]'
+          }`}
+        >
+          {active === view && (
+            <span className="absolute -left-2 h-5 w-0.5 rounded-full bg-[var(--accent)]" />
+          )}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+            {ICONS[view]}
+          </svg>
+        </button>
+      ))}
+    </nav>
+  );
+}

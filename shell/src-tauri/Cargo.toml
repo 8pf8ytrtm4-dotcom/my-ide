@@ -1,0 +1,24 @@
+[package]
+name = "nova-shell"
+version = "0.1.0"
+description = "Nova IDE desktop shell (Tauri 2)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+# 生产构建启用自定义协议加载前端资源
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+panic = "abort"

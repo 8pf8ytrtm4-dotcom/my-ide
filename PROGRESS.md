@@ -3,9 +3,17 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T2 毛玻璃窗口壳 + 主题系统（T1 已完成）
+- **进行中**：T3 编辑器集成（T1、T2 已完成）
 
 ## 已完成
+
+### T2 ✅ 毛玻璃窗口壳 + 主题系统 + 命令面板（2026-12-20）
+- 技术：Tauri 2（cargo 修复后定稿）+ React 18 + Tailwind 4 + Vite 6。
+- 结构：`shell/{index.html,vite.config.ts,src/,src-tauri/}`，npm workspace `@nova/shell`。
+- UI：自绘标题栏（拖拽+窗口按钮）、活动栏（文件/Git/AI/插件）、侧栏四视图、编辑区占位、状态栏（分支/UTF-8/主题）、命令面板（Ctrl+K，模糊过滤+键盘导航）。
+- 主题：暗/亮/高对比三套 CSS 变量 + 毛玻璃 `backdrop-filter`，高对比自动关模糊；localStorage 持久化；动效 150ms ≤200ms 红线。
+- 修复：vite 监视 `src-tauri/target` 导致 EBUSY 崩溃（`watch.ignored`）；rust-std 组件"假安装"（remove/add 修复）；crates.io 直连卡死（rsproxy 镜像，见 DECISIONS D7）；生成 `app-icon.png` + `tauri icon` 全套图标。
+- 验证：tsc -b ✔、vite build ✔、cargo build ✔、浏览器 PASS（结构/渐变/半透明/无控制台错误）、命令面板+主题切换 PASS（data-theme=light）、`tauri dev` 实窗口 "Nova IDE" 截屏确认 ✔。
 ### T1 ✅ monorepo + 插件协议 v1 + GitHub 关联（2026-12-20）
 - 目录：`core/ plugins/{languages,compilers,ai,converters}/ installer/ docs/`，npm workspaces，根 tsconfig references。
 - 协议 v1：`core/src/protocol/{types,validate,index}.ts`（零依赖校验器，返回全部错误）+ `docs/plugin-protocol-v1.md`。
@@ -18,7 +26,7 @@
 | # | 任务 | 状态 |
 | --- | --- | --- |
 | T1 | monorepo(core/plugins/{languages,compilers,ai,converters}/installer/docs) + 插件协议 v1 | ✅ DONE |
-| T2 | 毛玻璃窗口壳 + 主题系统 | ⬜ |
+| T2 | 毛玻璃窗口壳 + 主题系统 | ✅ DONE |
 | T3 | Monaco/CodeMirror + Tab/分屏 + 文件树 | ⬜ |
 | T4 | 插件宿主：schema/生命周期/权限沙箱 | ⬜ |
 | T5 | 语言包插件(TextMate+Tree-sitter) + 后缀识别 | ⬜ |
@@ -40,4 +48,4 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T1 收尾：npm install → build → demo → 首次 commit/push 关联仓库 → 回写本文件。
+- T3：Monaco 编辑器 + Tab/分屏 + 文件树读写（工作区 FS 走 @nova/core）。

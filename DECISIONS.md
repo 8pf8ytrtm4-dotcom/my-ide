@@ -27,6 +27,11 @@
 - **选择**：宿主只有"后缀 → 语言 id"匹配逻辑（最长后缀优先），高亮/LSP/Tree-sitter 全由 `languages[]` 贡献点提供，未命中提示安装语言包。
 - **为什么**：满足"200+ 语言按需、不内置全家桶"；与 VS Code 生态的 TextMate 语法兼容，可直接复用现成语法文件。
 
+## D7. 国内网络镜像（实测结论，T2）
+- **crates.io 直连卡死**（cargo 0 CPU、0 下载），改用 rsproxy 稀疏索引：`~/.cargo/config.toml` → `sparse+https://rsproxy.cn/index/`，222 个 crate 秒下。
+- **rustup 组件"假安装"**：`rust-std`/`cargo` 都出现"up to date 但文件缺失"（toolchain 目录里没有对应文件），修复一律是 `rustup component remove X && rustup component add X`，配合 `RUSTUP_DIST_SERVER=https://rsproxy.cn`。
+- **GitHub**：`github.com` 主站被墙（超时），`api.github.com` 可达；`ghproxy.com` 已死，可用代理是 `gh-proxy.com`（git smart HTTP 实测通）。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

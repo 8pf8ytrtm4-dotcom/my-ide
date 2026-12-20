@@ -1,0 +1,40 @@
+import type { ThemeId } from '../theme';
+
+interface Props {
+  theme: ThemeId;
+  themeLabel: string;
+  onCycleTheme: () => void;
+}
+
+/** 底栏：状态 / 编码 / 分支 / 主题 */
+export default function StatusBar({ theme, themeLabel, onCycleTheme }: Props) {
+  return (
+    <footer className="glass flex h-6 shrink-0 items-center justify-between border-t px-3 text-[11px] text-[var(--fg-dim)]">
+      <div className="flex items-center gap-4">
+        <span className="flex items-center gap-1">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="6" cy="6" r="2.4" />
+            <circle cx="6" cy="18" r="2.4" />
+            <circle cx="18" cy="8" r="2.4" />
+            <path d="M6 8.4v7.2M18 10.4c0 4-4 3.6-8 5.2" />
+          </svg>
+          main
+        </span>
+        <span>工作区未打开</span>
+        <span className="text-[var(--ok)]">● Core 就绪</span>
+      </div>
+      <div className="flex items-center gap-4">
+        <span>UTF-8</span>
+        <span>LF</span>
+        <button
+          onClick={onCycleTheme}
+          title={`当前主题：${themeLabel}（点击切换）`}
+          className="transition-nova rounded-md px-2 py-0.5 hover:bg-[var(--hover)] hover:text-[var(--fg)]"
+        >
+          {theme === 'hc' ? '高对比' : theme === 'light' ? '亮色' : '暗色'}
+        </button>
+        <span>Nova 0.1.0</span>
+      </div>
+    </footer>
+  );
+}

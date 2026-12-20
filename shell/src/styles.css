@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+/* ============ 主题系统：暗/亮/高对比，全部走 CSS 变量 ============ */
+:root,
+[data-theme='dark'] {
+  --wallpaper: radial-gradient(1200px 800px at 15% -10%, #1c2a4a 0%, transparent 55%),
+    radial-gradient(1000px 700px at 110% 20%, #3b2350 0%, transparent 50%),
+    radial-gradient(900px 900px at 50% 120%, #123534 0%, transparent 55%), #07090f;
+  --glass: rgba(16, 20, 30, 0.66);
+  --glass-strong: rgba(20, 25, 37, 0.82);
+  --fg: #e8ecf4;
+  --fg-dim: #9aa3b5;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.16);
+  --border: rgba(255, 255, 255, 0.09);
+  --hover: rgba(255, 255, 255, 0.06);
+  --danger: #ff5f57;
+  --ok: #34c759;
+  --blur: 22px;
+}
+[data-theme='light'] {
+  --wallpaper: radial-gradient(1200px 800px at 15% -10%, #cfe0ff 0%, transparent 55%),
+    radial-gradient(1000px 700px at 110% 20%, #ecd9ff 0%, transparent 50%),
+    radial-gradient(900px 900px at 50% 120%, #d3f3ea 0%, transparent 55%), #eef1f7;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.82);
+  --fg: #171c27;
+  --fg-dim: #5b6474;
+  --accent: #2f6fed;
+  --accent-soft: rgba(47, 111, 237, 0.12);
+  --border: rgba(10, 15, 30, 0.12);
+  --hover: rgba(10, 15, 30, 0.06);
+  --danger: #d70015;
+  --ok: #1e8e3e;
+  --blur: 20px;
+}
+[data-theme='hc'] {
+  --wallpaper: #000000;
+  --glass: #000000;
+  --glass-strong: #000000;
+  --fg: #ffffff;
+  --fg-dim: #e0e0e0;
+  --accent: #ffff00;
+  --accent-soft: rgba(255, 255, 0, 0.22);
+  --border: #ffffff;
+  --hover: rgba(255, 255, 255, 0.16);
+  --danger: #ff4d4f;
+  --ok: #00ff7f;
+  --blur: 0px; /* 高对比下关闭毛玻璃，保证可读性 */
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  background: var(--wallpaper);
+  color: var(--fg);
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-size: 13px;
+  user-select: none;
+}
+
+/* ============ 毛玻璃面板 ============ */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  border-color: var(--border);
+}
+.glass-strong {
+  background: var(--glass-strong);
+  backdrop-filter: blur(calc(var(--blur) + 8px)) saturate(150%);
+  -webkit-backdrop-filter: blur(calc(var(--blur) + 8px)) saturate(150%);
+  border-color: var(--border);
+}
+
+/* 圆角 8-14px + 动效 ≤200ms */
+.rounded-nova {
+  border-radius: 10px;
+}
+.transition-nova {
+  transition: all 150ms ease;
+}
+
+.hoverable:hover {
+  background: var(--hover);
+}
+.active-item {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-dim);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 命令面板入场动效（≤200ms） */
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.palette-in {
+  animation: palette-in 150ms ease-out;
+}
+
+.title-drag {
+  -webkit-app-region: drag;
+}
+.title-no-drag {
+  -webkit-app-region: no-drag;
+}
