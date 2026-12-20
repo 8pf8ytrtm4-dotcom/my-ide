@@ -38,6 +38,12 @@
 - **红线**：主题颜色必须 #RRGGBB（Monaco 拒绝 alpha，实测白屏崩溃）；语言包完整覆盖留给 T5 插件，不内置。
 - **代价**：bundle ~4.3MB（gzip 1.1MB），仅开发/首屏一次性成本，核心 <30MB 红线不受影响（Monaco 随前端打包，非"全家桶下载"）。
 
+## D9. 插件宿主：worker_threads + 宿主侧权限门卫（T4）
+- **选择**：每插件一个 `worker_threads`，插件只能经消息 RPC 调宿主 API；权限与路径围栏全部在宿主 `handleApi` 里强制校验。
+- **为什么**：worker 有独立 V8 隔离与消息通道，天然形成"能力面"——插件拿到的只有 ctx；相比 vm 模块，worker 不需要 hack ESM 加载器。
+- **已知残余风险 [需核实]**：插件仍可自行 `import('node:fs')` 绕过 ctx（Node 无法纯 JS 真隔离）。协议文档已注明，彻底隔离留给 T14（OS 级沙箱/容器）。这是"协议层强制 + 后续 OS 层兜底"的两段式设计，不假装已完全沙箱化。
+- **懒加载红线**：worker 只在 activate 创建；发现/加载阶段零进程开销。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

@@ -3,10 +3,17 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T4 插件宿主（T1~T3 已完成）
+- **进行中**：T5 语言包插件（T1~T4 已完成）
 
 ## 已完成
 
+### T4 ✅ 插件宿主：schema / 生命周期 / 权限沙箱（2026-12-20）
+- `core/src/plugin-host/`：`host.ts`（发现→加载→激活→命令调用→停用→卸载→dispose）、`worker.ts`（每插件一个 worker_thread，RPC 通道）、`rpc.ts`（消息协议+PermissionDenied）、`semver.ts`（engines 极简 range 校验）。
+- 沙箱：宿主侧权限门卫（fs:read/fs:write/ui/log 白名单）+ 路径围栏（仅插件根目录+工作区）；未声明即拒绝。
+- 懒加载：worker 仅在 activate 时创建；依赖递归先加载（成环检测）；主动 terminate 不误报崩溃（exit 守卫修复）。
+- 示例插件：`plugins/languages/nova-hello-lang`（fs:read+ui，读自身清单+注册命令）、`plugins/ai/nova-ai-guard`（零权限，readFile 被拦截）。
+- Schema：`docs/nova.plugin.schema.json`（与 validate.ts 语义一致，供编辑器/市场）。
+- 验证：`npm run demo:host -w @nova/core` 全绿——发现2插件→激活→命令返回 `Hello, Nova!`→沙箱拦截 `PermissionDenied`→停用干净无误报。
 ### T3 ✅ Monaco 编辑器 + Tab/分屏 + 文件树读写（2026-12-20）
 - Rust 侧自定义命令：`pick_folder`(rfd) / `read_dir`(目录优先排序) / `read_file`(UTF-8 lossy, 4MB 限) / `write_file`。
 - 前端：`fs.ts`（Tauri invoke + 浏览器 mock /demo 工作区降级）、`useWorkspace.ts`（目录树懒加载、文档缓存、编辑器分组状态机）、`FileTree.tsx`、`EditorArea.tsx`（Tab 条+脏点+关闭、分组分屏）、`editor/monacoSetup.ts`。
@@ -35,7 +42,7 @@
 | T1 | monorepo(core/plugins/{languages,compilers,ai,converters}/installer/docs) + 插件协议 v1 | ✅ DONE |
 | T2 | 毛玻璃窗口壳 + 主题系统 | ✅ DONE |
 | T3 | Monaco/CodeMirror + Tab/分屏 + 文件树 | ✅ DONE |
-| T4 | 插件宿主：schema/生命周期/权限沙箱 | ⬜ |
+| T4 | 插件宿主：schema/生命周期/权限沙箱 | ✅ DONE |
 | T5 | 语言包插件(TextMate+Tree-sitter) + 后缀识别 | ⬜ |
 | T6 | LSP 客户端 + DAP 调试 | ⬜ |
 | T7 | 内置终端 xterm.js 多 Shell 分屏 | ⬜ |
@@ -55,4 +62,4 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T4：插件宿主（manifest schema、加载/卸载/生命周期、权限沙箱）。
+- T5：语言包插件（TextMate+Tree-sitter）+ 后缀→语言识别与"安装语言包"提示。

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nova-ide.dev/schemas/nova.plugin.schema.json",
+  "title": "Nova 插件清单 v1",
+  "description": "nova.plugin.json 的 JSON Schema。运行时校验以 core/src/protocol/validate.ts 为准（语义一致，字段只增不改）。",
+  "type": "object",
+  "required": ["protocol", "id", "name", "version", "engines"],
+  "additionalProperties": false,
+  "properties": {
+    "protocol": { "const": 1, "description": "插件协议版本" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+      "description": "全局唯一插件 id（反向域名风格，如 nova.languages.cpp）"
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$" },
+    "publisher": { "type": "string" },
+    "description": { "type": "string" },
+    "main": { "type": "string", "description": "宿主进程 ESM 入口（相对插件根目录）" },
+    "ui": { "type": "string", "description": "渲染端入口（可选）" },
+    "engines": {
+      "type": "object",
+      "required": ["nova"],
+      "properties": { "nova": { "type": "string", "description": "semver range，如 >=0.1.0" } }
+    },
+    "activationEvents": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(onStartup|onView:sidebar|onTerminal|onLanguage:.+|onCommand:.+)$"
+      }
+    },
+    "contributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "title": { "type": "string", "minLength": 1 },
+              "category": { "type": "string" },
+              "icon": { "type": "string" }
+            }
+          }
+        },
+        "keybindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["command", "key"],
+            "properties": {
+              "command": { "type": "string" },
+              "key": { "type": "string" },
+              "when": { "type": "string" }
+            }
+          }
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "extensions"],
+            "properties": {
+              "id": { "type": "string" },
+              "extensions": { "type": "array", "items": { "type": "string", "pattern": "^\\." }, "minItems": 1 },
+              "aliases": { "type": "array", "items": { "type": "string" } },
+              "configuration": { "type": "string" },
+              "textmate": { "type": "string" },
+              "treeSitter": { "type": "string" },
+              "lsp": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                  "command": { "type": "string" },
+                  "args": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "type", "path"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "type": { "enum": ["dark", "light", "hc"] },
+              "path": { "type": "string" }
+            }
+          }
+        },
+        "settings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "type", "default"],
+            "properties": {
+              "key": { "type": "string" },
+              "type": { "enum": ["string", "number", "boolean", "enum"] },
+              "default": {},
+              "enum": { "type": "array", "items": { "type": "string" } },
+              "description": { "type": "string" }
+            }
+          }
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "container"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "container": { "enum": ["sidebar", "panel", "bottom"] },
+              "icon": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["fs:read", "fs:write", "network", "process", "terminal", "lsp", "dap", "git", "ai", "ui"]
+      }
+    },
+    "dependencies": { "type": "array", "items": { "type": "string" } },
+    "update": {
+      "type": "object",
+      "required": ["kind", "source"],
+      "properties": {
+        "kind": { "enum": ["github", "marketplace", "url"] },
+        "source": { "type": "string" },
+        "channel": { "enum": ["stable", "beta"] }
+      }
+    }
+  }
+}

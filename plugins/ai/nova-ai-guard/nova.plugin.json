@@ -1,0 +1,12 @@
+{
+  "protocol": 1,
+  "id": "nova.ai.guard",
+  "name": "权限沙箱演示（零权限插件）",
+  "version": "0.1.0",
+  "publisher": "nova",
+  "description": "不声明任何权限，尝试 readFile 应被宿主沙箱拦截",
+  "main": "index.js",
+  "engines": { "nova": ">=0.1.0" },
+  "activationEvents": ["onStartup"],
+  "permissions": []
+}

@@ -6,6 +6,7 @@
 import { assertManifest, type NovaManifest, type PluginState } from './protocol/index.js';
 
 export * from './protocol/index.js';
+export * from './plugin-host/index.js';
 
 export interface PluginRecord {
   manifest: NovaManifest;
