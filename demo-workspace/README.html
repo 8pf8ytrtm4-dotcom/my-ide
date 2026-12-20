@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; max-width: 860px;
+         margin: 2rem auto; padding: 0 1.25rem; line-height: 1.7; color: #1f2328; }
+  pre, code { background: #f6f8fa; border-radius: 6px; font-family: Consolas, monospace; }
+  pre { padding: 12px; overflow-x: auto; }
+  code { padding: 2px 5px; }
+  pre code { padding: 0; }
+  a { color: #0969da; }
+  blockquote { border-left: 4px solid #d0d7de; margin: 0; padding: 2px 16px; color: #57606a; }
+  table { border-collapse: collapse; } td, th { border: 1px solid #d0d7de; padding: 6px 12px; }
+  h1, h2 { border-bottom: 1px solid #d0d7de; padding-bottom: .3em; }
+</style>
+</head>
+<body>
+<h1>Nova IDE 文档转换演示</h1>
+<p>这是一个 <strong>Markdown</strong> 演示文件，用于验证 T11 的文档转换引擎。</p>
+<h2>功能列表</h2>
+<ul>
+<li>Markdown → HTML（<code>marked</code> 渲染 + 内联样式外壳）</li>
+<li>HTML → Markdown（<code>turndown</code> 转换）</li>
+<li>编码检测与转换（UTF-8 / GBK / Big5 / UTF-16）</li>
+</ul>
+<h2>代码示例</h2>
+<pre><code class="language-ts">const { outPath, outContent } = convertDoc(path, content, &#39;html&#39;);
+await fs.writeFile(outPath, outContent);
+</code></pre>
+<h2>引用</h2>
+<p>访问 <a href="https://example.com">Nova IDE</a> 了解更多。</p>
+<blockquote>
+<p>引用块：转换时会变成 <code>&lt;blockquote&gt;</code>。</p>
+</blockquote>
+
+</body>
+</html>

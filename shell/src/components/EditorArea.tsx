@@ -79,6 +79,14 @@ function MonacoHost({ path, doc, theme, langId, breakpoints, onChange, onFocus, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, langId]);
 
+  // 外部刷新（编码转换/磁盘变更 reloadFile）→ doc.content 与模型不一致时回写
+  useEffect(() => {
+    const model = models.get(path);
+    if (!model || model.isDisposed()) return;
+    if (model.getValue() !== doc.content) model.setValue(doc.content);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc.content, path]);
+
   // 断点装饰（按模型挂载）
   useEffect(() => {
     const editor = editorRef.current;

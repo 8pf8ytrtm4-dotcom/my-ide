@@ -79,6 +79,11 @@
 - **为什么**：安装命令本质是 shell 任务，PTY 已具备；单一执行通道避免"后台静默安装"的信任问题——**MVP 显式点击触发，不做打开工作区即自动安装**。
 - **实测坑**：① ConPTY 写入的回车必须是 `\r`（`\n` 只产生换行不执行命令）；② pendingCmd 与面板首建会话在 StrictMode 下竞态——投递 effect 必须等 `slots/sessions` 就绪且用 ref 保证单次写入，否则命令会丢或重复。
 
+## D16. 文档转换与编码（T11）
+- **选择**：md↔html 用 `marked` + `turndown`（各 ~10KB 级、浏览器安全，不自写解析器）；编码检测自写启发式（BOM/严格 UTF-8/空字节/乱码率），解码用浏览器内置 `TextDecoder`（gbk/big5/utf-16 全支持）。
+- **为什么**：转换是 shell 层功能非核心红线依赖；TextDecoder 免去 iconv 体积，但**只支持解码**——转换方向定为"任意→UTF-8"（IDE 标准，覆盖 GBK 文件进 UTF-8 工作流的主场景），UTF-8→GBK 输出记 TODO。
+- **实测坑**：① `read_file` 的 UTF-8 lossy 会把 GBK 读成乱码且不可逆 → 编码功能必须用新命令 `read_file_b64` 拿原始字节；② 转换写盘后 Monaco 模型不会自动更新（模型创建时一次性读 doc）→ 需要 doc.content→model 回写 effect（与 onChange 等值互不循环）；③ 文件树节点 `loaded` 后只做展开折叠不重读磁盘——外部新建文件需整页刷新，TODO 加刷新按钮。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

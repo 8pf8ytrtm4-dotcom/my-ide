@@ -3,9 +3,17 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T11 文档转换+编码（T1~T10 已完成）
+- **进行中**：T12 GitHub OAuth（T1~T11 已完成）
 
 ## 已完成
+
+### T11 ✅ 文档转换引擎 + 编码检测转换（2026-12-21）
+- 文档转换 `convert/docconv.ts`：Markdown→HTML（`marked` + 内联样式外壳模板）、HTML→Markdown（`turndown`），输出同名新文件不覆盖原文；命令面板"转换"分类两条命令。
+- 编码 `convert/encoding.ts`：启发式检测（BOM → 严格 UTF-8 → UTF-16 空字节分布 → GBK/Big5 乱码率比较）+ 任意编码→UTF-8 原地写回；Rust 新增 `read_file_b64`（原始字节，不做 lossy）。
+- 状态栏：活动文件编码实时显示（非 UTF-8 琥珀色 + tooltip 提示可转换）；`useWorkspace.reloadFile` 强制重读 + **EditorArea 增加 doc.content→模型回写 effect**（否则转换后编辑器仍是旧内容）。
+- 真机 E2E：GBK 文件打开→状态栏"GBK"+乱码内容 ✔ →命令面板执行"转换为 UTF-8"→磁盘 116B(GBK)→161B(UTF-8)、编辑器显示正常中文、状态栏 UTF-8 ✔ →README.md 执行"转换为 HTML"→README.html 生成并自动打开（完整 HTML+高亮）✔。
+- **修复的三个真实坑**：① 文件树 `loaded` 后不再重读——应用启动后新建的文件要整页刷新才出现（记录为已知行为，TODO 加刷新按钮）；② 转换后 Monaco 模型与 doc 不同步 → 新增回写 effect（onChange 双向等值，无循环）；③ 误点侧栏↻（是"打开文件夹"非刷新）弹出原生对话框，已取消。
+- 反向编码转换（UTF-8→GBK 输出）需 iconv 类库，记 TODO。
 
 ### T10 ✅ 依赖识别与自动拉取（2026-12-20）
 - 扫描器 `deps/scan.ts`：工作区根目录识别 7 种清单——package.json / requirements.txt / Cargo.toml / go.mod / composer.json / Gemfile / pom.xml，各自解析器（JSON、行解析、TOML 段、go require 块、Maven dependency 正则）+ 对应拉取命令。
@@ -103,7 +111,7 @@
 | T8 | AI 网关（多 provider/补全/对话/RAG） | ✅ DONE |
 | T9 | 工具链管理器（PATH/自定义/多版本/MSYS2 探测） | ✅ DONE |
 | T10 | 依赖识别与自动拉取 | ✅ DONE |
-| T11 | 文档转换 + 编码检测转换 | ⬜ |
+| T11 | 文档转换 + 编码检测转换 | ✅ DONE |
 | T12 | GitHub OAuth/克隆/PR/Release/同步 | ⬜ |
 | T13 | 自动更新（可回退） | ⬜ |
 | T14 | 容器/虚拟机与远程开发 | ⬜ |
@@ -116,8 +124,9 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T11：文档转换引擎 + 编码检测转换。
+- T12：GitHub OAuth/克隆/PR/Release/同步。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
 - TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。
 - TODO：依赖扫描补 pyproject.toml / CMakeLists（当前仅识别 7 种清单）。
+- TODO：文件树手动刷新按钮（loaded 后不重读）；反向编码转换（UTF-8→GBK 需 iconv）。

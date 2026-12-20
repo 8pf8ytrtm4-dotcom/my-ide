@@ -144,6 +144,16 @@ export function useWorkspace() {
     );
   }, []);
 
+  /** 强制从磁盘重读（编码转换/外部修改后刷新） */
+  const reloadFile = useCallback(async (path: string) => {
+    try {
+      const content = await fs.readFile(path);
+      setDocs((d) => (d[path] ? { ...d, [path]: { ...d[path], content, dirty: false } } : d));
+    } catch (e) {
+      console.warn('[nova] reload failed', e);
+    }
+  }, []);
+
   // 关闭后同步活动文件（跨分组判断）
   useEffect(() => {
     if (activePath && !groups.some((g) => g.paths.includes(activePath))) {
@@ -186,7 +196,7 @@ export function useWorkspace() {
 
   return {
     root, tree, docs, activePath, groups,
-    openFolder, openPath, toggleDir, openFile, updateDoc, saveFile, closeFile,
+    openFolder, openPath, toggleDir, openFile, updateDoc, saveFile, closeFile, reloadFile,
     setActive, split, closeGroup, focusGroup,
   };
 }

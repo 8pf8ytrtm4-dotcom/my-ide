@@ -28,6 +28,9 @@ export interface CommandContext {
   toggleInline: () => void;
   openTools: () => void;
   openDeps: () => void;
+  convertToHtml: () => void;
+  convertToMd: () => void;
+  encToUtf8: () => void;
 }
 
 export function buildCommands(ctx: CommandContext): Command[] {
@@ -56,6 +59,10 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.tools.open', title: '工具链：打开工具链侧栏（探测 PATH/自定义/MSYS2）', category: '工具链', run: ctx.openTools },
     // 依赖（T10）
     { id: 'nova.deps.open', title: '依赖：识别清单并在终端拉取', category: '依赖', run: ctx.openDeps },
+    // 文档转换 / 编码（T11）
+    { id: 'nova.convert.toHtml', title: '转换：当前 Markdown → HTML（另存同名 .html）', category: '转换', run: ctx.convertToHtml },
+    { id: 'nova.convert.toMd', title: '转换：当前 HTML → Markdown（另存同名 .md）', category: '转换', run: ctx.convertToMd },
+    { id: 'nova.enc.toUtf8', title: '编码：当前文件转换为 UTF-8（原地写回）', category: '转换', run: ctx.encToUtf8 },
     // 窗口
     { id: 'nova.window.minimize', title: '窗口：最小化', category: '窗口', run: () => ctx.windowAction('minimize') },
     { id: 'nova.window.maximize', title: '窗口：最大化/还原', category: '窗口', run: () => ctx.windowAction('maximize') },

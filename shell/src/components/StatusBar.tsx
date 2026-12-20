@@ -8,10 +8,14 @@ interface Props {
   activeFile?: string;
   dirty?: boolean;
   lsp?: { status: 'off' | 'ready' | 'error'; lang?: string; msg?: string };
+  /** 活动文件的检测编码（T11） */
+  enc?: string;
 }
 
 /** 底栏：状态 / 编码 / 分支 / 主题 */
-export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, activeFile, dirty, lsp }: Props) {
+export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, activeFile, dirty, lsp, enc }: Props) {
+  const encLabel = enc ?? 'UTF-8';
+  const encOk = encLabel.startsWith('UTF-8') && !encLabel.includes('BOM');
   return (
     <footer className="glass flex h-6 shrink-0 items-center justify-between border-t px-3 text-[11px] text-[var(--fg-dim)]">
       <div className="flex items-center gap-4">
@@ -44,7 +48,12 @@ export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, 
         )}
       </div>
       <div className="flex items-center gap-4">
-        <span>UTF-8</span>
+        <span
+          className={encOk ? '' : 'text-[#d29922]'}
+          title={encOk ? '文件编码' : `检测到 ${encLabel}——命令面板可转换为 UTF-8`}
+        >
+          {encLabel}
+        </span>
         <span>LF</span>
         <button
           onClick={onCycleTheme}

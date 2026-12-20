@@ -89,6 +89,16 @@ fn write_file(path: String, content: String) -> Result<(), String> {
     fs::write(&path, content).map_err(|e| e.to_string())
 }
 
+/// 读文件原始字节（base64）——编码检测/转换用，不做 UTF-8 lossy
+#[tauri::command]
+fn read_file_b64(path: String) -> Result<String, String> {
+    let bytes = fs::read(&path).map_err(|e| e.to_string())?;
+    if bytes.len() > 4 * 1024 * 1024 {
+        return Err(format!("文件过大（{} MB）", bytes.len() / 1024 / 1024));
+    }
+    Ok(b64(&bytes))
+}
+
 /* ============ 子进程字节桥（LSP/DAP 复用）============ */
 
 struct ProcHandle {
@@ -377,6 +387,7 @@ fn main() {
             nova_config_dir,
             read_dir,
             read_file,
+            read_file_b64,
             write_file,
             proc_start,
             proc_write,

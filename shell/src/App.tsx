@@ -19,6 +19,8 @@ import DebugPanel from './components/DebugPanel';
 import TerminalPanel from './components/TerminalPanel';
 import { setupInlineCompletions, toggleInline as toggleInlinePref } from './ai/inline';
 import { loadConfig } from './ai/gateway';
+import { readBytes, detectEncoding, convertFileToUtf8 } from './convert/encoding';
+import { convertDoc } from './convert/docconv';
 import { fs, isTauri } from './fs';
 
 const SIDEBAR_WIDTH = 264;
@@ -35,6 +37,8 @@ export default function App() {
   const [termVisible, setTermVisible] = useState(false);
   /** 待投递到终端的命令（T10 依赖拉取） */
   const [termPendingCmd, setTermPendingCmd] = useState<string | null>(null);
+  /** 活动文件编码（T11 检测） */
+  const [fileEnc, setFileEnc] = useState<string | undefined>(undefined);
   /** LSP 状态（状态栏指示） */
   const [lsp, setLsp] = useState<{ status: 'off' | 'ready' | 'error'; lang?: string; msg?: string }>({ status: 'off' });
   const ws = useWorkspace();
@@ -182,6 +186,56 @@ export default function App() {
     setTermPendingCmd(cmd);
   }, []);
 
+  // 活动文件编码检测（T11）
+  useEffect(() => {
+    if (!ws.activePath || !isTauri) {
+      setFileEnc(undefined);
+      return;
+    }
+    let cancelled = false;
+    void readBytes(ws.activePath)
+      .then((b) => {
+        if (!cancelled) setFileEnc(detectEncoding(b));
+      })
+      .catch(() => {
+        if (!cancelled) setFileEnc(undefined);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ws.activePath]);
+
+  /* ---------- 文档转换 / 编码转换（T11） ---------- */
+  const convertTo = useCallback(
+    async (target: 'html' | 'md') => {
+      const p = ws.activePath;
+      if (!p) return;
+      const content = ws.docs[p]?.content ?? (await fs.readFile(p));
+      const { outPath, outContent } = convertDoc(p, content, target);
+      await fs.writeFile(outPath, outContent);
+      await openFile(outPath);
+      console.log(`[nova] 转换完成：${p} → ${outPath}`);
+    },
+    [ws.activePath, ws.docs, openFile],
+  );
+
+  const convertEncToUtf8 = useCallback(async () => {
+    const p = ws.activePath;
+    if (!p || !isTauri) return;
+    try {
+      const { from, changed } = await convertFileToUtf8(p);
+      if (changed) {
+        await ws.reloadFile(p);
+        setFileEnc('UTF-8');
+        console.log(`[nova] 编码转换：${from} → UTF-8（${p}）`);
+      } else {
+        console.log(`[nova] 已是 UTF-8，无需转换（${p}）`);
+      }
+    } catch (e) {
+      console.warn('[nova] 编码转换失败', e);
+    }
+  }, [ws]);
+
   // AI 网关：启动加载配置 + 注册行内补全
   useEffect(() => {
     void loadConfig();
@@ -211,10 +265,13 @@ export default function App() {
         openFolder, saveActive, splitEditor,
         debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
         openAi, toggleInline: toggleInlineCmd, openTools, openDeps,
+        convertToHtml: () => void convertTo('html'),
+        convertToMd: () => void convertTo('md'),
+        encToUtf8: () => void convertEncToUtf8(),
       }),
     [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
      debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-     openAi, toggleInlineCmd, openTools, openDeps],
+     openAi, toggleInlineCmd, openTools, openDeps, convertTo, convertEncToUtf8],
   );
 
   // 全局快捷键：Ctrl+K 面板 / Ctrl+B 侧栏 / Ctrl+S 保存 / Ctrl+O 打开 / Esc 关闭
@@ -369,6 +426,7 @@ export default function App() {
           activeFile={activeDoc?.name}
           dirty={activeDoc?.dirty ?? false}
           lsp={lsp}
+          enc={fileEnc}
         />
       </div>
       <CommandPalette open={paletteOpen} commands={commands} onClose={() => setPaletteOpen(false)} />
