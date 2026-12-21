@@ -3,9 +3,17 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T13 自动更新（T1~T12 已完成）
+- **进行中**：T14 容器/虚拟机与远程开发（T1~T13 已完成）
 
 ## 已完成
+
+### T13 ✅ 自动更新中心（本体/编译器/库/插件/模型）+ 回退入口（2026-12-21）
+- 新侧栏视图"更新中心"（ActivityBar 下载图标 + 命令面板"更新"分类）。
+- **本体**：`updates/check.ts` 走 GitHub Releases API（真实网络）→ 当前 v0.1.0 vs 最新，历史 Release 列表 = 回退下载入口；无 release 时如实显示"暂无发布（T17 首发后可下载）"。自动替换需 tauri-plugin-updater + 签名密钥，记 TODO。
+- **编译器**：tool_detect 实扫 → node/python/rustc/git 各带"更新"按钮（预设命令 → 终端执行）；回退 = T9 工具链多版本切换。
+- **库**：`npm outdated`（检查过期）+ `npm ci`（按 lockfile 精确回装 = 库的回退点）。
+- **插件**：语言包随本体版本回退；插件级快照回退随插件市场安装流程，记 TODO。**模型**：mock 模式无模型文件，真实 provider 后列模型清单回退。
+- 真机 E2E：打开更新中心 → 检查更新显示真实 API 空结果 ✔ → 工具链段渲染 4 项+版本 ✔ → 点 rustc"更新" → 终端真实执行 `rustup update`（下载组件中）✔。
 
 ### T12 ✅ GitHub 集成：认证 / 克隆 / 提交同步 / PR·Release（2026-12-21）
 - 认证：PAT 登录（`git/api.ts` verifyToken → GET /user），Token 存 `%APPDATA%/NovaIDE/github.json`，启动自动重新验证；退出清除。OAuth 设备流需注册 GitHub App 拿 client_id，记 TODO。
@@ -120,7 +128,7 @@
 | T10 | 依赖识别与自动拉取 | ✅ DONE |
 | T11 | 文档转换 + 编码检测转换 | ✅ DONE |
 | T12 | GitHub 认证/克隆/PR/Release/同步 | ✅ DONE |
-| T13 | 自动更新（可回退） | ⬜ |
+| T13 | 自动更新（可回退） | ✅ DONE |
 | T14 | 容器/虚拟机与远程开发 | ⬜ |
 | T15 | 设置中心 + 快捷键 + 命令面板全量 | ⬜ |
 | T16 | 安装器模块化（默认最小） | ⬜ |
@@ -131,7 +139,7 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T13：自动更新（本体/编译器/库/插件/模型，可回退）。
+- T14：容器/虚拟机与远程开发。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
 - TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。

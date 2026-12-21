@@ -180,6 +180,10 @@ export default function App() {
     setSidebarView('deps');
     setSidebarOpen(true);
   }, []);
+  const openUpdates = useCallback(() => {
+    setSidebarView('updates');
+    setSidebarOpen(true);
+  }, []);
   /** 在内置终端执行命令（打开面板并投递，T10） */
   const runCmdInTerminal = useCallback((cmd: string) => {
     setTermVisible(true);
@@ -264,14 +268,14 @@ export default function App() {
         windowAction: invokeWindow,
         openFolder, saveActive, splitEditor,
         debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-        openAi, toggleInline: toggleInlineCmd, openTools, openDeps,
+        openAi, toggleInline: toggleInlineCmd, openTools, openDeps, openUpdates,
         convertToHtml: () => void convertTo('html'),
         convertToMd: () => void convertTo('md'),
         encToUtf8: () => void convertEncToUtf8(),
       }),
     [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
      debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-     openAi, toggleInlineCmd, openTools, openDeps, convertTo, convertEncToUtf8],
+     openAi, toggleInlineCmd, openTools, openDeps, openUpdates, convertTo, convertEncToUtf8],
   );
 
   // 全局快捷键：Ctrl+K 面板 / Ctrl+B 侧栏 / Ctrl+S 保存 / Ctrl+O 打开 / Esc 关闭

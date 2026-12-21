@@ -90,6 +90,11 @@
 - **OAuth 设备流**：需要注册 GitHub App 获取 client_id（需用户在 github.com 操作），记 TODO；PAT 覆盖同等能力。
 - **实测**：api.github.com 国内可达；`git add -A && git commit` 经 pendingCmd 投递终端真实执行成功（58e7f4d）。
 
+## D18. 更新中心（T13）
+- **选择**：本体更新检查走 GitHub Releases API（前端 fetch，无后端）；**不做二进制自替换**——回退 = 历史 Release 下载入口；库回退 = `npm ci` 按 lockfile 精确回装；编译器回退 = T9 工具链多版本切换；插件/模型回退随各自安装流程（记 TODO）。
+- **为什么不直接上 tauri-plugin-updater**：需要签名私钥（minisign/tauri signer）+ 发布产物 + 更新端点，属于 T17 发布流程的一部分；T13 先交付检查/入口/组件动作的完整 UI 与真实网络验证，自动替换标 [需核实] 联调 TODO。
+- **组件更新命令预设**：rustup update / pip -U / npm outdated 等经终端执行（复用 D15 机制），不静默改用户环境。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

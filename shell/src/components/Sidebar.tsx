@@ -4,6 +4,7 @@ import AiPanel from './AiPanel';
 import ToolsPanel from './ToolsPanel';
 import DepsPanel from './DepsPanel';
 import { GitPanel } from './GitPanel';
+import { UpdatePanel } from './UpdatePanel';
 import type { useWorkspace } from '../useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -23,6 +24,7 @@ const TITLES: Record<SidebarView, string> = {
   plugins: '插件市场',
   tools: '工具链',
   deps: '依赖',
+  updates: '更新中心',
 };
 
 function Placeholder({ text }: { text: string }) {
@@ -83,6 +85,7 @@ export default function Sidebar({ view, width, ws, onRunCmd }: Props) {
       {view === 'plugins' && <Placeholder text={'语言包 / 编译器 / 转换器插件市场将在 T4~T5 接入插件宿主后点亮。'} />}
       {view === 'tools' && <ToolsPanel />}
       {view === 'deps' && <DepsPanel ws={ws} onRunCmd={onRunCmd} />}
+      {view === 'updates' && <UpdatePanel onRunCmd={onRunCmd} />}
     </aside>
   );
 }

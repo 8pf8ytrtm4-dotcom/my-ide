@@ -1,4 +1,4 @@
-export type SidebarView = 'files' | 'git' | 'ai' | 'plugins' | 'tools' | 'deps';
+export type SidebarView = 'files' | 'git' | 'ai' | 'plugins' | 'tools' | 'deps' | 'updates';
 
 interface Props {
   active: SidebarView;
@@ -34,6 +34,12 @@ const ICONS: Record<SidebarView, JSX.Element> = {
       <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
     </>
   ),
+  updates: (
+    <>
+      <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" />
+      <path d="M5 19h14" />
+    </>
+  ),
 };
 
 const LABELS: Record<SidebarView, string> = {
@@ -43,6 +49,7 @@ const LABELS: Record<SidebarView, string> = {
   plugins: '插件市场',
   tools: '工具链',
   deps: '依赖',
+  updates: '更新中心',
 };
 
 /** 左侧活动栏：文件 / Git / AI / 插件 */
