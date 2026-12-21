@@ -3,9 +3,22 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T14 容器/虚拟机与远程开发（T1~T13 已完成）
+- **进行中**：T15 设置中心+快捷键（T1~T14 已完成）
 
 ## 已完成
+
+### T14 ✅ 容器/虚拟机与远程开发（2026-12-21）
+- 新侧栏视图"容器与远程"（ActivityBar 立方体图标 + 命令面板"容器"分类）。
+- Rust `runtime_detect`：docker/podman 用 PATH 探测；**WSL 必须用 `wsl --list --quiet` 退出码判断**（wsl.exe 始终存在于 System32，仅探测文件会误报）；ssh 同 PATH。
+- 面板四段：运行时徽章（红绿点）、容器（未装 → winget 安装 Docker Desktop/Podman 引导 + 官网链接）、WSL2（未启用 → `wsl --install` 一键终端执行）、SSH 远程（连接 CRUD 持久化 `%APPDATA%/NovaIDE/ssh.json` → "连接"经终端 `ssh [-p port] user@host` 直连）。
+- 真机 E2E：徽章 Docker✗ Podman✗ WSL✗ SSH✓（与本机真实环境逐一吻合）✔ → 容器/WSL 段如实降级为安装引导 ✔ → 保存连接 local-ssh/127.0.0.1:22（持久化+列表渲染）✔ → 点"连接"→ 终端真实执行 `ssh 127.0.0.1` → `Connection refused`（本机无 sshd，输出正确）✔。
+- **远程 IDE 全量**（VS Code Remote 架构：远程 LSP/文件系统挂载）记 TODO，MVP = 终端直连。
+
+### T14 期间的工具链事故与修复（重要教训）
+- T13 E2E 点的 `rustup update` 真实执行后组件损坏：rustc.exe/rust-std 丢失，且 rustup 清单报 "up to date"（**假安装再现**，同 D3 历史问题）。
+- 修复：`rustup component remove rustc/rust-std` → `add`（remove 清清单后 add 才真正下载）；**rustup 默认 dist server 国内下载卡死在 0 字节 → 持久化用户环境变量 `RUSTUP_DIST_SERVER=https://rsproxy.cn`、`RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup`**（与 D7 cargo 镜像同源）。
+- 连带影响：tauri dev 两次启动失败（端口 1420 被残留 vite 占用 → 杀进程释放；E0463 全量编译失败 → std 修复后 1m36s 编译成功）。
+- 教训：**更新类按钮的 E2E 会真实改变本机环境**——后续 T15~T17 演示更新类操作需预判副作用。
 
 ### T13 ✅ 自动更新中心（本体/编译器/库/插件/模型）+ 回退入口（2026-12-21）
 - 新侧栏视图"更新中心"（ActivityBar 下载图标 + 命令面板"更新"分类）。
@@ -129,7 +142,7 @@
 | T11 | 文档转换 + 编码检测转换 | ✅ DONE |
 | T12 | GitHub 认证/克隆/PR/Release/同步 | ✅ DONE |
 | T13 | 自动更新（可回退） | ✅ DONE |
-| T14 | 容器/虚拟机与远程开发 | ⬜ |
+| T14 | 容器/虚拟机与远程开发 | ✅ DONE |
 | T15 | 设置中心 + 快捷键 + 命令面板全量 | ⬜ |
 | T16 | 安装器模块化（默认最小） | ⬜ |
 | T17 | 打包发布(Windows) + 冒烟测试 + README | ⬜ |
@@ -139,7 +152,7 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T14：容器/虚拟机与远程开发。
+- T15：设置中心（JSON+GUI）+ 快捷键 + 命令面板全量。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
 - TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。

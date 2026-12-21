@@ -5,6 +5,7 @@ import ToolsPanel from './ToolsPanel';
 import DepsPanel from './DepsPanel';
 import { GitPanel } from './GitPanel';
 import { UpdatePanel } from './UpdatePanel';
+import { ContainersPanel } from './ContainersPanel';
 import type { useWorkspace } from '../useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -25,6 +26,7 @@ const TITLES: Record<SidebarView, string> = {
   tools: '工具链',
   deps: '依赖',
   updates: '更新中心',
+  containers: '容器与远程',
 };
 
 function Placeholder({ text }: { text: string }) {
@@ -86,6 +88,7 @@ export default function Sidebar({ view, width, ws, onRunCmd }: Props) {
       {view === 'tools' && <ToolsPanel />}
       {view === 'deps' && <DepsPanel ws={ws} onRunCmd={onRunCmd} />}
       {view === 'updates' && <UpdatePanel onRunCmd={onRunCmd} />}
+      {view === 'containers' && <ContainersPanel onRunCmd={onRunCmd} />}
     </aside>
   );
 }

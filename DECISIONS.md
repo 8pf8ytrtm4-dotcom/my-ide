@@ -95,6 +95,11 @@
 - **为什么不直接上 tauri-plugin-updater**：需要签名私钥（minisign/tauri signer）+ 发布产物 + 更新端点，属于 T17 发布流程的一部分；T13 先交付检查/入口/组件动作的完整 UI 与真实网络验证，自动替换标 [需核实] 联调 TODO。
 - **组件更新命令预设**：rustup update / pip -U / npm outdated 等经终端执行（复用 D15 机制），不静默改用户环境。
 
+## D19. 容器/虚拟机/远程（T14）
+- **选择**：运行时探测放 Rust（`runtime_detect`）；**WSL 判定用 `wsl --list --quiet` 退出码而非 which**（wsl.exe 常驻 System32，未安装也存在）；容器/WSL 未装时如实降级为 winget/一键安装引导；SSH 连接配置存 `nova_config_dir/ssh.json`，连接动作经终端执行（复用 D15）。
+- **为什么不直接封装 docker API**：本机无 Docker，无法验证；终端执行可观察可交互，装上即用。远程 IDE 全量（Remote LSP/FS 挂载）记 TODO。
+- **工具链事故教训（T13→T14）**：rustup update 导致 rustc/rust-std 丢失 + 清单假安装（remove/add 修复）+ 默认 dist server 卡死 → 已持久化 `RUSTUP_DIST_SERVER=https://rsproxy.cn`；更新类按钮的 E2E 会真实改环境，演示前须预判副作用。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

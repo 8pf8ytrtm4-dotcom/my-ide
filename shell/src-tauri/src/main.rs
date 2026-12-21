@@ -391,6 +391,34 @@ fn tool_detect(custom: Vec<CustomTool>) -> Vec<ToolInfo> {
     tools
 }
 
+/// T14: 容器/虚拟机/远程运行时探测
+/// 注意：wsl.exe 始终存在于 System32，即使 WSL 功能未安装——
+/// 必须用 `wsl --list --quiet` 的退出码判断（未安装时返回非0）。
+#[tauri::command]
+fn runtime_detect() -> RuntimeInfo {
+    let wsl_ok = Command::new("wsl")
+        .args(["--list", "--quiet"])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    RuntimeInfo {
+        docker: which("docker").is_some(),
+        podman: which("podman").is_some(),
+        wsl: wsl_ok,
+        ssh: which("ssh").is_some(),
+    }
+}
+
+#[derive(serde::Serialize)]
+struct RuntimeInfo {
+    docker: bool,
+    podman: bool,
+    wsl: bool,
+    ssh: bool,
+}
+
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -410,7 +438,8 @@ fn main() {
             term_resize,
             term_kill,
             tool_detect,
-            open_url
+            open_url,
+            runtime_detect
         ])
         .run(tauri::generate_context!())
         .expect("error while running Nova IDE");

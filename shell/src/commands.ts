@@ -28,6 +28,7 @@ export interface CommandContext {
   toggleInline: () => void;
   openTools: () => void;
   openUpdates: () => void;
+  openContainers: () => void;
   openDeps: () => void;
   convertToHtml: () => void;
   convertToMd: () => void;
@@ -59,6 +60,7 @@ export function buildCommands(ctx: CommandContext): Command[] {
     // 工具链（T9）
     { id: 'nova.tools.open', title: '工具链：打开工具链侧栏（探测 PATH/自定义/MSYS2）', category: '工具链', run: ctx.openTools },
     { id: 'nova.updates.open', title: '更新中心：检查本体/编译器/库更新与回退', category: '更新', run: ctx.openUpdates },
+    { id: 'nova.containers.open', title: '容器与远程：Docker/WSL 检测、SSH 远程连接', category: '容器', run: ctx.openContainers },
     // 依赖（T10）
     { id: 'nova.deps.open', title: '依赖：识别清单并在终端拉取', category: '依赖', run: ctx.openDeps },
     // 文档转换 / 编码（T11）
