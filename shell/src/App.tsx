@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import HeaderBar, { compileOf } from './components/HeaderBar';
+import BrowserPanel from './components/BrowserPanel';
 import { type SidebarView } from './components/ActivityBar';
 import Sidebar from './components/Sidebar';
 import StatusBar from './components/StatusBar';
@@ -34,6 +35,8 @@ export default function App() {
     applyTheme(settings.theme);
   }, [settings.theme]);
   const [sidebarView, setSidebarView] = useState<SidebarView>('files');
+  /** 半屏内置浏览器（T18.6） */
+  const [browserOpen, setBrowserOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   /** 未识别扩展名（需要安装语言包） */
@@ -379,6 +382,8 @@ export default function App() {
         activePath={ws.activePath}
         termVisible={termVisible}
         onToggleTerminal={toggleTerminal}
+        browserOpen={browserOpen}
+        onToggleBrowser={() => setBrowserOpen((v) => !v)}
       />
       {/* 卡片区（T18 Sameko 式：侧栏与编辑器各自独立圆角卡片，gap-3/p-3） */}
       <div className="flex min-h-0 flex-1 gap-3 p-3">
@@ -412,6 +417,7 @@ export default function App() {
               </div>
             )}
             <div className="flex min-h-0 flex-1">
+              <div className="flex min-w-0 flex-1">
               {hasTabs ? (
                 ws.groups.map((g, i) => (
                   <div key={g.id} className="flex min-w-0 flex-1">
@@ -440,6 +446,9 @@ export default function App() {
                   <EditorPlaceholder />
                 </div>
               )}
+              </div>
+              {/* 半屏内置浏览器（T18.6） */}
+              {browserOpen && <BrowserPanel onClose={() => setBrowserOpen(false)} />}
             </div>
             {debugVisible && (
               <DebugPanel
