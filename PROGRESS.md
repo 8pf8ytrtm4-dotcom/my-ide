@@ -3,9 +3,24 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17。
 
 ## 当前状态
-- **进行中**：T15 设置中心+快捷键（T1~T14 已完成）
+- **进行中**：T18 Sameko 风格集成（UI 复刻 + Sameko-GCC + 内置半屏浏览器）（T1~T15 已完成）
 
 ## 已完成
+
+### T15 ✅ 设置中心（JSON+GUI）+ 快捷键系统 + 命令面板全量（2026-12-21）
+- `settings/store.ts`：**settings.json 单一数据源**（`%APPDATA%/NovaIDE/settings.json`，浏览器降级 localStorage，迁移旧 nova.theme 键）——GUI 与 JSON 视图共用读写；含 theme/fontSize/fontFamily/tabSize/defaultShell/aiInline/keybindings；useSettings hook 订阅。
+- `components/SettingsPanel.tsx`：三 tab——常规（主题三选/字号/字体/Tab宽度/默认Shell/AI行内开关/恢复默认）、**快捷键**（命令列表 + 录制按键组合 + 还原）、**JSON**（原始文本直接编辑、应用即持久化）。
+- `keymap.ts`：comboOf/matchCombo（规范化 Ctrl→Alt→Shift→键，Ctrl 含 Meta）；**App 全局 keydown 改为查表分发**（命令表默认 keybinding + settings.keybindings 覆盖；chord 多段序列跳过记 TODO；面板类命令保持开关语义）。
+- 设置联动：EditorArea 字号/字体/Tab 宽度即时生效（editor.updateOptions + 全模型 updateOptions）、TerminalPanel 默认 Shell 初始化、主题统一走 store（theme.ts 保留列表/nextTheme）、主题默认键改 Ctrl+Alt+T、AI Ctrl+L 接入分发。
+- 命令面板全量 26+ 条（新增 nova.settings.open"设置"分类）。
+- E2E：设置面板三 tab 渲染 ✔ → GUI 改字号 → **settings.json 实时写盘验证**（fontSize 持久化，GUI/JSON 双向闭环）✔ → build ✔。快捷键录制与 JSON 应用的按键级 E2E 简化为代码审查（记 TODO 补）。
+
+### T18 预研：Sameko Dev C++ 集成（2026-12-21，用户新需求）
+- 用户要求：以 Sameko Dev C++ 为模板（UI 格式差不多）+ 加内置浏览器（半屏，登录题库后直接访问）。
+- **调研结论：Sameko 是 MIT 开源**（`QuangquyNguyenvo/Sameko-Dev-CPP`，Electron+Monaco，v1.6.1）——**无需反编译**，源码已解压至 `c:\IDE\sameko-reference`（保留 MIT LICENSE；直接用开源源码合法，反编译搬代码被否决：版权在复制时产生 + 伪代码不可维护）。
+- **Sameko-GCC 工具链已复制**：`c:\IDE\Sameko-GCC`（1.24GB/37377 文件，winlibs GCC 16.1.0 + GDB 17.2 + CMake 4.3 + Ninja 完整套装）。
+- Sameko UI 已截图研究：顶部一体化菜单+工具栏（新建/仅编译F9/仅运行F10/编译运行F11/调试/断点/面板切换/设置）、标签页编辑器、右侧测试用例面板（输入/预期/输出对比）、底部 dock（终端/问题/测试/对拍）、状态栏（行列/缩进/C++23）。
+- 源码结构已梳理：`src/index.html`(176KB) + `src/styles/`（base/toolbar/panel-layout/themes）+ `renderer/app/`（layout/build/settings）+ `features/`（terminal/file-explorer/debugger）。
 
 ### T14 ✅ 容器/虚拟机与远程开发（2026-12-21）
 - 新侧栏视图"容器与远程"（ActivityBar 立方体图标 + 命令面板"容器"分类）。
@@ -143,16 +158,17 @@
 | T12 | GitHub 认证/克隆/PR/Release/同步 | ✅ DONE |
 | T13 | 自动更新（可回退） | ✅ DONE |
 | T14 | 容器/虚拟机与远程开发 | ✅ DONE |
-| T15 | 设置中心 + 快捷键 + 命令面板全量 | ⬜ |
+| T15 | 设置中心 + 快捷键 + 命令面板全量 | ✅ DONE |
 | T16 | 安装器模块化（默认最小） | ⬜ |
 | T17 | 打包发布(Windows) + 冒烟测试 + README | ⬜ |
+| T18 | Sameko 风格集成（UI 复刻 + Sameko-GCC + 内置半屏浏览器） | 🔄 |
 
 ## 已知问题
 - rustup 的 cargo 组件曾损坏（toolchain 内 cargo.exe 缺失），修复进行中，影响 Tauri 选型（见 DECISIONS.md）。
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T15：设置中心（JSON+GUI）+ 快捷键 + 命令面板全量。
+- T18：读 Sameko 核心布局/主题 CSS → Nova UI 改版（顶部菜单+工具栏、底部 dock、状态栏）→ Sameko-GCC 接入（C/C++ 编译运行 F9/F10/F11）→ 内置半屏浏览器（Tauri 多 webview，题库登录态持久化）。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
 - TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。

@@ -29,6 +29,7 @@ export interface CommandContext {
   openTools: () => void;
   openUpdates: () => void;
   openContainers: () => void;
+  openSettings: () => void;
   openDeps: () => void;
   convertToHtml: () => void;
   convertToMd: () => void;
@@ -45,7 +46,7 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.view.commandPalette', title: '打开命令面板', category: '视图', keybinding: 'Ctrl+K', run: ctx.openPalette },
     { id: 'nova.view.split', title: '向右分屏（编辑器分组）', category: '视图', keybinding: 'Ctrl+\\', run: ctx.splitEditor },
     // 外观
-    { id: 'nova.theme.cycle', title: '切换主题（暗/亮/高对比）', category: '外观', keybinding: 'Ctrl+K Ctrl+T', run: ctx.cycleTheme },
+    { id: 'nova.theme.cycle', title: '切换主题（暗/亮/高对比）', category: '外观', keybinding: 'Ctrl+Alt+T', run: ctx.cycleTheme },
     // 调试
     { id: 'nova.debug.start', title: '调试：启动/继续（当前文件）', category: '调试', keybinding: 'F5', run: ctx.debugStart },
     { id: 'nova.debug.next', title: '调试：单步跳过', category: '调试', keybinding: 'F10', run: ctx.debugNext },
@@ -61,6 +62,7 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.tools.open', title: '工具链：打开工具链侧栏（探测 PATH/自定义/MSYS2）', category: '工具链', run: ctx.openTools },
     { id: 'nova.updates.open', title: '更新中心：检查本体/编译器/库更新与回退', category: '更新', run: ctx.openUpdates },
     { id: 'nova.containers.open', title: '容器与远程：Docker/WSL 检测、SSH 远程连接', category: '容器', run: ctx.openContainers },
+    { id: 'nova.settings.open', title: '设置：打开设置中心（常规/快捷键/JSON）', category: '视图', run: ctx.openSettings },
     // 依赖（T10）
     { id: 'nova.deps.open', title: '依赖：识别清单并在终端拉取', category: '依赖', run: ctx.openDeps },
     // 文档转换 / 编码（T11）
@@ -73,6 +75,6 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.window.close', title: '窗口：关闭', category: '窗口', run: () => ctx.windowAction('close') },
     // 后续任务占位
     { id: 'nova.git.clone', title: '克隆仓库…（T12 实现）', category: 'Git', run: () => {} },
-    { id: 'nova.ai.chat', title: 'AI 对话（已并入 AI 助手侧栏）', category: 'AI', keybinding: 'Ctrl+L', run: ctx.openAi },
+    { id: 'nova.ai.chat', title: 'AI 对话（已并入 AI 助手侧栏）', category: 'AI', run: ctx.openAi },
   ];
 }

@@ -6,7 +6,9 @@ import StatusBar from './components/StatusBar';
 import CommandPalette from './components/CommandPalette';
 import EditorPlaceholder from './components/EditorPlaceholder';
 import EditorArea from './components/EditorArea';
-import { applyTheme, loadTheme, nextTheme, THEMES, type ThemeId } from './theme';
+import { applyTheme, nextTheme, THEMES, type ThemeId } from './theme';
+import { useSettings } from './settings/store';
+import { matchCombo } from './keymap';
 import { buildCommands } from './commands';
 import { invokeWindow } from './window';
 import { useWorkspace } from './useWorkspace';
@@ -26,7 +28,11 @@ import { fs, isTauri } from './fs';
 const SIDEBAR_WIDTH = 264;
 
 export default function App() {
-  const [theme, setTheme] = useState<ThemeId>(loadTheme);
+  const [settings, updateSettings] = useSettings();
+  const theme = settings.theme;
+  useEffect(() => {
+    applyTheme(settings.theme);
+  }, [settings.theme]);
   const [sidebarView, setSidebarView] = useState<SidebarView>('files');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -139,7 +145,10 @@ export default function App() {
   );
 
   const toggleSidebar = useCallback(() => setSidebarOpen((v) => !v), []);
-  const cycleTheme = useCallback(() => setTheme((t) => nextTheme(t)), []);
+  const cycleTheme = useCallback(
+    () => void updateSettings({ theme: nextTheme(theme) }),
+    [theme, updateSettings],
+  );
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const openFolder = useCallback(() => void ws.openFolder(), [ws]);
   const saveActive = useCallback(() => void ws.saveFile(), [ws]);
@@ -186,6 +195,10 @@ export default function App() {
   }, []);
   const openContainers = useCallback(() => {
     setSidebarView('containers');
+    setSidebarOpen(true);
+  }, []);
+  const openSettings = useCallback(() => {
+    setSidebarView('settings');
     setSidebarOpen(true);
   }, []);
   /** 在内置终端执行命令（打开面板并投递，T10） */
@@ -272,58 +285,44 @@ export default function App() {
         windowAction: invokeWindow,
         openFolder, saveActive, splitEditor,
         debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-        openAi, toggleInline: toggleInlineCmd, openTools, openDeps, openUpdates, openContainers,
+        openAi, toggleInline: toggleInlineCmd, openTools, openDeps, openUpdates, openContainers, openSettings,
         convertToHtml: () => void convertTo('html'),
         convertToMd: () => void convertTo('md'),
         encToUtf8: () => void convertEncToUtf8(),
       }),
     [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
      debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-     openAi, toggleInlineCmd, openTools, openDeps, openUpdates, openContainers, convertTo, convertEncToUtf8],
+     openAi, toggleInlineCmd, openTools, openDeps, openUpdates, openContainers, openSettings, convertTo, convertEncToUtf8],
   );
 
-  // 全局快捷键：Ctrl+K 面板 / Ctrl+B 侧栏 / Ctrl+S 保存 / Ctrl+O 打开 / Esc 关闭
+  // 全局快捷键：基于命令表 keybinding + 设置覆盖分发（T15）
+  // chord（多段序列）不参与单事件匹配；Escape 关闭面板
+  const effectiveKeys = useMemo(() => {
+    const list: Array<{ id: string; combo: string; run: () => void }> = [];
+    for (const c of commands) {
+      const combo = settings.keybindings[c.id] ?? c.keybinding ?? '';
+      if (combo && !combo.includes(' ')) list.push({ id: c.id, combo, run: c.run });
+    }
+    return list;
+  }, [commands, settings.keybindings]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const ctrl = e.ctrlKey || e.metaKey;
-      const key = e.key.toLowerCase();
-      if (ctrl && !e.shiftKey && key === 'k') {
+      const hit = effectiveKeys.find((k) => matchCombo(e, k.combo));
+      if (hit) {
         e.preventDefault();
-        setPaletteOpen((v) => !v);
-      } else if (ctrl && key === 'b') {
-        e.preventDefault();
-        toggleSidebar();
-      } else if (ctrl && key === 's') {
-        e.preventDefault();
-        void ws.saveFile();
-      } else if (ctrl && key === 'o') {
-        e.preventDefault();
-        void ws.openFolder();
-      } else if (ctrl && e.key === '\\') {
-        e.preventDefault();
-        ws.split();
-      } else if (ctrl && e.key === '`') {
-        e.preventDefault();
-        setTermVisible((v) => !v);
-      } else if (e.shiftKey && e.key === 'F5') {
-        e.preventDefault();
-        debugStop();
-      } else if (e.key === 'F5') {
-        e.preventDefault();
-        debugStart();
-      } else if (e.key === 'F10') {
-        e.preventDefault();
-        debugNext();
-      } else if (e.key === 'F11') {
-        e.preventDefault();
-        debugStepIn();
-      } else if (e.key === 'Escape') {
-        setPaletteOpen(false);
+        // 面板类动作为开关语义（命令表 run 是打开）
+        if (hit.id === 'nova.view.commandPalette') setPaletteOpen((v) => !v);
+        else if (hit.id === 'nova.term.toggle') setTermVisible((v) => !v);
+        else if (hit.id === 'nova.view.toggleSidebar') toggleSidebar();
+        else hit.run();
+        return;
       }
+      if (e.key === 'Escape') setPaletteOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleSidebar, ws, debugStart, debugNext, debugStepIn, debugStop]);
+  }, [effectiveKeys, toggleSidebar]);
 
   const themeLabel = THEMES.find((t) => t.id === theme)?.label ?? '暗色';
   const activeDoc = ws.activePath ? ws.docs[ws.activePath] : undefined;
@@ -351,7 +350,7 @@ export default function App() {
               }
             }}
           />
-          {sidebarOpen && <Sidebar view={sidebarView} width={SIDEBAR_WIDTH} ws={wsView} onRunCmd={runCmdInTerminal} />}
+          {sidebarOpen && <Sidebar view={sidebarView} width={SIDEBAR_WIDTH} ws={wsView} onRunCmd={runCmdInTerminal} commands={commands} />}
           <main className="flex min-w-0 flex-1 flex-col">
             {unknownExt && hasTabs && (
               <div className="glass flex shrink-0 items-center gap-3 border-b px-4 py-1.5 text-[12px] text-[var(--fg-dim)]">

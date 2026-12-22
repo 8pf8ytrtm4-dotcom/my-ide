@@ -6,6 +6,7 @@ import DepsPanel from './DepsPanel';
 import { GitPanel } from './GitPanel';
 import { UpdatePanel } from './UpdatePanel';
 import { ContainersPanel } from './ContainersPanel';
+import { SettingsPanel } from './SettingsPanel';
 import type { useWorkspace } from '../useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -16,6 +17,8 @@ interface Props {
   ws: Workspace;
   /** 依赖面板 → 在终端执行命令 */
   onRunCmd: (cmd: string) => void;
+  /** 设置中心：命令引用（快捷键列表） */
+  commands: Array<{ id: string; title: string; keybinding?: string }>;
 }
 
 const TITLES: Record<SidebarView, string> = {
@@ -27,6 +30,7 @@ const TITLES: Record<SidebarView, string> = {
   deps: '依赖',
   updates: '更新中心',
   containers: '容器与远程',
+  settings: '设置',
 };
 
 function Placeholder({ text }: { text: string }) {
@@ -38,7 +42,7 @@ function Placeholder({ text }: { text: string }) {
 }
 
 /** 侧栏：文件树（T3）/ Git / AI / 插件 / 工具链 / 依赖 */
-export default function Sidebar({ view, width, ws, onRunCmd }: Props) {
+export default function Sidebar({ view, width, ws, onRunCmd, commands }: Props) {
   return (
     <aside className="glass shrink-0 overflow-y-auto border-r transition-nova" style={{ width }}>
       <div className="flex h-10 items-center justify-between px-4">
@@ -89,6 +93,7 @@ export default function Sidebar({ view, width, ws, onRunCmd }: Props) {
       {view === 'deps' && <DepsPanel ws={ws} onRunCmd={onRunCmd} />}
       {view === 'updates' && <UpdatePanel onRunCmd={onRunCmd} />}
       {view === 'containers' && <ContainersPanel onRunCmd={onRunCmd} />}
+      {view === 'settings' && <SettingsPanel commands={commands} />}
     </aside>
   );
 }

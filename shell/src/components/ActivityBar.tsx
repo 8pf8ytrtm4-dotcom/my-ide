@@ -1,4 +1,4 @@
-export type SidebarView = 'files' | 'git' | 'ai' | 'plugins' | 'tools' | 'deps' | 'updates' | 'containers';
+export type SidebarView = 'files' | 'git' | 'ai' | 'plugins' | 'tools' | 'deps' | 'updates' | 'containers' | 'settings';
 
 interface Props {
   active: SidebarView;
@@ -46,6 +46,12 @@ const ICONS: Record<SidebarView, JSX.Element> = {
       <path d="M4 7.5L12 12l8-4.5M12 12v9" />
     </>
   ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4L6 18M18 18l-1.6-1.6M7.6 7.6L6 6" />
+    </>
+  ),
 };
 
 const LABELS: Record<SidebarView, string> = {
@@ -57,6 +63,7 @@ const LABELS: Record<SidebarView, string> = {
   deps: '依赖',
   updates: '更新中心',
   containers: '容器与远程',
+  settings: '设置',
 };
 
 /** 左侧活动栏：文件 / Git / AI / 插件 */

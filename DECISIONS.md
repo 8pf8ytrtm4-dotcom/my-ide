@@ -100,6 +100,17 @@
 - **为什么不直接封装 docker API**：本机无 Docker，无法验证；终端执行可观察可交互，装上即用。远程 IDE 全量（Remote LSP/FS 挂载）记 TODO。
 - **工具链事故教训（T13→T14）**：rustup update 导致 rustc/rust-std 丢失 + 清单假安装（remove/add 修复）+ 默认 dist server 卡死 → 已持久化 `RUSTUP_DIST_SERVER=https://rsproxy.cn`；更新类按钮的 E2E 会真实改环境，演示前须预判副作用。
 
+## D20. 设置中心与快捷键（T15）
+- **选择**：`settings.json`（config dir）为单一数据源，GUI/JSON 双视图共用同一读写；快捷键 = 命令表默认 keybinding + `settings.keybindings` 覆盖，App keydown 统一查表分发（不再硬编码 if-else）。
+- **为什么**：设置与快捷键必须可被 GUI 和 JSON 双向编辑且即时持久化——单一数据源避免双状态漂移；查表分发让"改键"成为纯数据操作。chord 多段序列暂不支持（单事件匹配），记 TODO。
+- **字号/tabSize 等编辑器设置**通过 editor.updateOptions + 全模型 updateOptions 即时生效，不重建模型（保留撤销历史）。
+
+## D21. Sameko Dev C++ 集成路线（T18）
+- **反编译被否决**，改用两条合法路径：① Sameko 是 **MIT 开源**（QuangquyNguyenvo/Sameko-Dev-CPP，Electron+Monaco）→ 源码直接解压工作区研究与借鉴（保留 LICENSE）；② UI 复刻走"读其 CSS/结构 → 自研实现"，不搬代码（版权在复制时产生，与是否发布无关；且伪代码不可维护、接不进 Tauri+React 架构）。
+- **底子保持 Nova（T1~T15 成果）**，理由：Sameko 是 Electron、Nova 是 Tauri+React，功能移植等于重做 T1~T14；而两者同用 Monaco，复刻 UI 风格成本可控。
+- **Sameko-GCC 工具链**（winlibs GCC 16.1.0，1.24GB）复制到 `c:\IDE\Sameko-GCC`——GPL 工具链正常使用，接入 Nova 工具链探测与 C/C++ 编译运行。
+- 内置浏览器（半屏、题库登录态）：Tauri 多 webview 实现 [需核实：tauri2 同窗多 webview API]，降级方案为独立 WebviewWindow 贴边。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

@@ -3,6 +3,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { term } from '../ipc/term';
+import { useSettings } from '../settings/store';
 
 interface SessionInfo {
   id: number;
@@ -48,6 +49,13 @@ export default function TerminalPanel({ cwd, onClose, pendingCmd, onPendingConsu
   const [focusSlot, setFocusSlot] = useState(0);
   const [shell, setShell] = useState('cmd');
   const [error, setError] = useState<string | null>(null);
+  const [settings] = useSettings();
+
+  // 设置中心的默认 Shell（T15）→ 用户在面板手动切换不写回，仅初始化/设置变更时应用
+  useEffect(() => {
+    const map: Record<string, string> = { CMD: 'cmd', PowerShell: 'powershell', Bash: 'bash' };
+    setShell(map[settings.defaultShell] ?? 'cmd');
+  }, [settings.defaultShell]);
 
   const insts = useRef(new Map<number, Instance>());
   const slotEls = useRef<(HTMLDivElement | null)[]>([null, null]);

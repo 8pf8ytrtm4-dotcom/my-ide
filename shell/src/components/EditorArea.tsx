@@ -3,6 +3,7 @@ import { languageFor, monaco, themeFor } from '../editor/monacoSetup';
 import type { EditorGroup, FileDoc } from '../useWorkspace';
 import { attachModelIfLsp } from '../lsp/monacoLsp';
 import { breakpointDecorations } from '../debug/useDebugger';
+import { useSettings } from '../settings/store';
 
 /** 模块级模型缓存：同一文件多分组共享，关闭 Tab 不销毁（保留撤销历史） */
 const models = new Map<string, monaco.editor.ITextModel>();
@@ -23,14 +24,15 @@ function MonacoHost({ path, doc, theme, langId, breakpoints, onChange, onFocus, 
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const handlers = useRef({ onChange, onFocus, onToggleBreakpoint, path });
   handlers.current = { onChange, onFocus, onToggleBreakpoint, path };
+  const [settings] = useSettings();
 
   // 创建编辑器（一次）
   useEffect(() => {
     const editor = monaco.editor.create(containerRef.current!, {
       model: null,
       theme: themeFor(theme),
-      fontSize: 13.5,
-      fontFamily: "'Cascadia Code', Consolas, 'Courier New', monospace",
+      fontSize: settings.fontSize,
+      fontFamily: settings.fontFamily,
       minimap: { enabled: true },
       automaticLayout: true,
       scrollBeyondLastLine: false,
@@ -86,6 +88,14 @@ function MonacoHost({ path, doc, theme, langId, breakpoints, onChange, onFocus, 
     if (model.getValue() !== doc.content) model.setValue(doc.content);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc.content, path]);
+
+  // 设置中心：字号/字体/Tab 宽度即时生效（T15）
+  useEffect(() => {
+    editorRef.current?.updateOptions({ fontSize: settings.fontSize, fontFamily: settings.fontFamily });
+    for (const m of monaco.editor.getModels()) {
+      if (!m.isDisposed()) m.updateOptions({ tabSize: settings.tabSize, insertSpaces: true });
+    }
+  }, [settings.fontSize, settings.fontFamily, settings.tabSize]);
 
   // 断点装饰（按模型挂载）
   useEffect(() => {
