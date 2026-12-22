@@ -111,6 +111,12 @@
 - **Sameko-GCC 工具链**（winlibs GCC 16.1.0，1.24GB）复制到 `c:\IDE\Sameko-GCC`——GPL 工具链正常使用，接入 Nova 工具链探测与 C/C++ 编译运行。
 - 内置浏览器（半屏、题库登录态）：Tauri 多 webview 实现 [需核实：tauri2 同窗多 webview API]，降级方案为独立 WebviewWindow 贴边。
 
+## D22. T18 实施决策（Sameko 复刻落地）
+- **半屏浏览器最终实现 = 前端 iframe**（非 Tauri 多 webview、非独立窗口）：真·半屏嵌入编辑器右侧（flex 分栏），零 Rust 成本；登录态随 WebView2 持久存储跨页面保留。**已知代价**：拒绝 X-Frame-Options/frame-ancestors 的题库站点 iframe 载入失败 → 兜底"外部打开"按钮（open_url 系统浏览器）。若后续实测主流题库大面积拒载，再升级 D21 的多 webview 方案 [需核实]。
+- **F9/F10/F11 分工与 Sameko 对齐**：F9=仅编译、F10=仅运行、F11=编译运行（Sameko 快捷键习惯）；**调试单步让位** Ctrl+Shift+F10/F11（原 F10/F11），F5/Shift+F5 调试启停保留——运行类与调试类不抢键。
+- **编译走终端而非后台任务**：复用 xterm 终端执行（D15 精神），用户可见完整命令与输出、可交互输入（hello.cpp 的 cin 需要），零新增 Rust 通道。
+- **验证双轨**：computer-use 扩展间歇性 6001 断连 → 断连窗口期用 chrome-devtools MCP 直连 localhost:1420 做 DOM 级断言/交互验证（UI 可测；仅 Tauri invoke 功能须等 computer-use）。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

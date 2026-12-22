@@ -1,11 +1,21 @@
 # Nova IDE — PROGRESS
 
-> 每完成一个任务回写本文件。任务队列 T1~T17。
+> 每完成一个任务回写本文件。任务队列 T1~T17 + T18。
 
 ## 当前状态
-- **进行中**：T18 Sameko 风格集成（UI 复刻 + Sameko-GCC + 内置半屏浏览器）（T1~T15 已完成）
+- **进行中**：T16 安装器模块化（T1~T15、T18 已完成）
 
 ## 已完成
+
+### T18 ✅ Sameko 风格集成（UI 复刻 + Sameko-GCC + 内置半屏浏览器）（2026-12-21）
+- **T18.1 顶部 header**：`HeaderBar.tsx` 替代 TitleBar+ActivityBar——54px（Sameko --header-height）+ Nova 胶囊 logo + 6 菜单（文件/编辑/查看/运行/AI/设置，点外关闭）+ 4 组分组工具栏（文件/编辑/运行/面板，Win11 taskbar 风格 36×34 圆角10）+ 窗口按钮；菜单与工具栏均走命令表。
+- **T18.3 胶囊 tab + 卡片布局**：EditorArea Tab 改 `h-8 rounded-full` 胶囊（active accent 描边+填充、非 active hover 上浮、×圆形红底）；App 布局改 **侧栏与编辑器各自独立圆角 20px 卡片、gap-3/p-3**（Sameko --radius:20px 浮动卡片），终端/debug 面板收进编辑器卡片底部，状态栏全宽贴底（h-7）。
+- **T18.4 状态栏**：补 **行列（Monaco onDidChangeCursorPosition→App state）、语言（langFor）、缩进（settings.tabSize）**——`cpp | 空格2 | 第1行，1列 | UTF-8`。
+- **T18.5 Sameko-GCC 编译链**：`compileOf(file)`（.c→gcc c17 / .cpp 系→g++ c++23，同目录产物）→ `buildAction` → 终端 `cmd && exe`；命令表 `nova.build.compile/run/buildRun` **F9/F10/F11**（与 Sameko 一致），调试单步让位 Ctrl+Shift+F10/F11，F5/Shift+F5 调试保留；工具栏运行组 canBuild 门控。Sameko-GCC（1.24GB winlibs）已复制 `c:\IDE\Sameko-GCC`（.gitignore）。
+- **T18.6 内置半屏浏览器**：`BrowserPanel.tsx` iframe 嵌编辑器右半——地址栏（回车访问、无点降级搜索）+ **题库预设洛谷/Codeforces/力扣/AtCoder/AcWing** + 登录态随 WebView2 存储持久 + X-Frame-Options 拒载时"外部打开"兜底（open_url）；HeaderBar 面板组 🌐 按钮（active 态）。
+- **E2E**：computer-use 真机——hello.cpp 打开→胶囊 tab+运行组启用 → 点 F11 → **终端真实执行 `Sameko-GCC\bin\g++.exe -g -std=c++23 -o hello hello.cpp && hello.exe` 输出 `Hello from Nova + Sameko-GCC!`/`sum = 3`** ✔；chrome-devtools DOM 断言（header 54px/菜单 6 项/工具栏 24 钮/卡片 20px/状态栏行列 ✔）+ 运行菜单下拉（仅编译F9/仅运行F10/编译运行F11/调试F5 ✔）+ 浏览器面板（预设 5 项、输入 URL→iframe src、面板 367×575 ✔）。
+- **验证路径备忘**：computer-use 扩展（ide_mcp.config.ext.computer-use）间歇性 6001 断连——断连时用 **chrome-devtools MCP 连 http://localhost:1420** 做 DOM 级验证（UI 渲染/交互可测，仅 Tauri invoke 功能不可测）。
+- 提交：`06ab7b8`（18.1-18.5）、`5bf23ee`（18.6）。
 
 ### T15 ✅ 设置中心（JSON+GUI）+ 快捷键系统 + 命令面板全量（2026-12-21）
 - `settings/store.ts`：**settings.json 单一数据源**（`%APPDATA%/NovaIDE/settings.json`，浏览器降级 localStorage，迁移旧 nova.theme 键）——GUI 与 JSON 视图共用读写；含 theme/fontSize/fontFamily/tabSize/defaultShell/aiInline/keybindings；useSettings hook 订阅。
