@@ -117,6 +117,11 @@
 - **编译走终端而非后台任务**：复用 xterm 终端执行（D15 精神），用户可见完整命令与输出、可交互输入（hello.cpp 的 cin 需要），零新增 Rust 通道。
 - **验证双轨**：computer-use 扩展间歇性 6001 断连 → 断连窗口期用 chrome-devtools MCP 直连 localhost:1420 做 DOM 级断言/交互验证（UI 可测；仅 Tauri invoke 功能须等 computer-use）。
 
+## D23. 安装器形态：应用内组件中心优先（T16）
+- **选择**：模块化安装器的主交付 = 应用内"组件中心"侧栏视图（7 组件真实探测 + 跳转动作），**仅核心必装的默认最小策略**在产品层落地；Windows 安装程序（NSIS）保持单核心包（~10MB），组件勾选页随 T17 打包补充。
+- **为什么**：NSIS 自定义组件页需对抗 Tauri 物化模板的宏结构 [需核实]，且大组件（Sameko-GCC 1.24GB）本就不该进安装包——"按需下载"哲学与 T9 工具链管理器/T5 插件市场/T13 更新中心一致，组件中心是它们的统一入口而非重复实现。
+- **代价**：非技术用户首次安装时看不到组件勾选（在应用内发现）——可接受，README 引导。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

@@ -3,9 +3,17 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17 + T18。
 
 ## 当前状态
-- **进行中**：T16 安装器模块化（T1~T15、T18 已完成）
+- **进行中**：T17 打包发布(Windows)+冒烟测试+README（T1~T16、T18 已完成）
 
 ## 已完成
+
+### T16 ✅ 模块化安装器：组件中心（默认最小安装）（2026-12-21）
+- **设计**：安装器 = 应用内"组件中心"侧栏视图（📦入口，HeaderBar 面板组）——**默认最小安装：仅 Nova Core 必装（~10MB）**，其余组件按需；NSIS 安装包组件勾选页随 T17 打包提供。
+- `shell/src/installer.ts`：7 项组件清单（核心【必装】/ Sameko-GCC 工具链 / 语言包 / 文档转换引擎 / AI 网关 / GitHub 集成 / 示例工作区）+ **真实探测**——GCC 探 `c:\IDE\Sameko-GCC\bin\g++.exe` 目录（不在 PATH，D21）+ tool_detect PATH 兜底；转换引擎真实跑 `convertDoc`；AI/GitHub 探 localStorage 配置键（nova.ai.config / nova.github.pat）；示例探 nova_workspace+readDir。
+- `components/ComponentsPanel.tsx`：分类分组 + 状态徽章（已安装/未配置/未安装）+ 探测详情 + 跳转动作（工具链管理器/插件市场/AI/Git）。
+- 接线：SidebarView 加 `'components'`（ActivityBar 类型 + Sidebar TITLES/渲染 + onNavigate 穿透 App）。
+- E2E（chrome-devtools）：点📦 → 面板渲染 7 组件，状态全部正确（Core/语言/转换=已安装；AI/GitHub=未配置）✔。**桌面端组件状态截图待 computer-use 扩展恢复后补**（扩展间歇 6001；浏览器端 tool_detect/nova_workspace 走 mock 是已知降级）。
+- 提交 `280f800`。
 
 ### T18 ✅ Sameko 风格集成（UI 复刻 + Sameko-GCC + 内置半屏浏览器）（2026-12-21）
 - **T18.1 顶部 header**：`HeaderBar.tsx` 替代 TitleBar+ActivityBar——54px（Sameko --header-height）+ Nova 胶囊 logo + 6 菜单（文件/编辑/查看/运行/AI/设置，点外关闭）+ 4 组分组工具栏（文件/编辑/运行/面板，Win11 taskbar 风格 36×34 圆角10）+ 窗口按钮；菜单与工具栏均走命令表。
