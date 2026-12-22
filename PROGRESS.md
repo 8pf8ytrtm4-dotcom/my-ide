@@ -168,7 +168,14 @@
 - 本机无 `gh` CLI，GitHub 推送走 git + 凭据管理器。
 
 ## 下一步
-- T18：读 Sameko 核心布局/主题 CSS → Nova UI 改版（顶部菜单+工具栏、底部 dock、状态栏）→ Sameko-GCC 接入（C/C++ 编译运行 F9/F10/F11）→ 内置半屏浏览器（Tauri 多 webview，题库登录态持久化）。
+- T18 实施方案（Nova 为底复刻 Sameko UI，保留全部功能）：
+  1. **顶部 header 54px**：Nova 胶囊 logo + 菜单组（文件/编辑/查看/运行/AI/设置 下拉=命令子集）+ 工具栏 tool-group 分组（文件组：新建/打开/保存｜编辑组：撤销/重做/剪切/复制/粘贴/查找｜运行组：仅编译F9/仅运行F10/编译运行F11/调试F5/断点｜面板组：文件树/AI/终端/设置切换）+ 窗口按钮；保留拖拽区；**去掉顶部命令搜索框**（Ctrl+K 保留）。
+  2. **去常驻 ActivityBar → 侧栏抽屉化**（贴 Sameko：Ctrl+E 文件资源管理器抽屉，工具栏按钮切换视图，其余面板进"查看"菜单）。
+  3. **胶囊 tab**（圆角20、活动深色填充、圆形×）+ **编辑器浮动卡片**（main padding12/gap12、卡片圆角20+边框+阴影）。
+  4. **底部 dock**：终端 + 问题（LSP 诊断）tabs；**状态栏**补：行列号（Monaco cursor）、语言 id、缩进（空格N）。
+  5. **Sameko-GCC 接入**：`c:\IDE\Sameko-GCC\bin` 进工具链探测（tools.json custom 或 PATH），运行组按钮经终端 `gcc/g++ 编译 && 运行`，F9/F10/F11 入命令表。
+  6. **内置半屏浏览器**：右侧半屏 webview（题库登录态持久化），Tauri2 同窗多 webview [需核实]，降级独立窗口贴边。
+  7. E2E 截图对比 + commit。
 - TODO：Tree-sitter wasm grammar 按需下载管线（monaco 0.58 无公开 API，[需核实]）。
 - TODO：演示 LSP/DAP 依赖系统 node，T17 打包需随包 JS runtime 或 sidecar。
 - TODO：AI 向量 RAG（embeddings）升级；真实 provider 需密钥联调 [需核实]。

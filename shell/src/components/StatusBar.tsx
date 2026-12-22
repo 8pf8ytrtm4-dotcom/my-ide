@@ -10,14 +10,20 @@ interface Props {
   lsp?: { status: 'off' | 'ready' | 'error'; lang?: string; msg?: string };
   /** 活动文件的检测编码（T11） */
   enc?: string;
+  /** 光标位置（T18） */
+  cursor?: { line: number; col: number };
+  /** 语言 id（T18） */
+  language?: string;
+  /** Tab 宽度（T18） */
+  indent?: number;
 }
 
-/** 底栏：状态 / 编码 / 分支 / 主题 */
-export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, activeFile, dirty, lsp, enc }: Props) {
+/** 底栏：状态 / 编码 / 分支 / 主题 + 行列/语言/缩进（Sameko 式） */
+export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, activeFile, dirty, lsp, enc, cursor, language, indent }: Props) {
   const encLabel = enc ?? 'UTF-8';
   const encOk = encLabel.startsWith('UTF-8') && !encLabel.includes('BOM');
   return (
-    <footer className="glass flex h-6 shrink-0 items-center justify-between border-t px-3 text-[11px] text-[var(--fg-dim)]">
+    <footer className="glass flex h-7 shrink-0 items-center justify-between border-t px-3 text-[11px] text-[var(--fg-dim)]">
       <div className="flex items-center gap-4">
         <span className="flex items-center gap-1">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -48,6 +54,9 @@ export default function StatusBar({ theme, themeLabel, onCycleTheme, workspace, 
         )}
       </div>
       <div className="flex items-center gap-4">
+        {language && <span className="text-[var(--fg)]">{language}</span>}
+        {indent !== undefined && <span>空格{indent}</span>}
+        {cursor && <span>第 {cursor.line} 行，{cursor.col} 列</span>}
         <span
           className={encOk ? '' : 'text-[#d29922]'}
           title={encOk ? '文件编码' : `检测到 ${encLabel}——命令面板可转换为 UTF-8`}

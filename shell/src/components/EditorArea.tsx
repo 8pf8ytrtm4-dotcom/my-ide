@@ -17,13 +17,14 @@ interface HostProps {
   onChange: (path: string, content: string) => void;
   onFocus: () => void;
   onToggleBreakpoint: (path: string, line0: number) => void;
+  onCursor?: (line: number, col: number) => void;
 }
 
-function MonacoHost({ path, doc, theme, langId, breakpoints, onChange, onFocus, onToggleBreakpoint }: HostProps) {
+function MonacoHost({ path, doc, theme, langId, breakpoints, onChange, onFocus, onToggleBreakpoint, onCursor }: HostProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
-  const handlers = useRef({ onChange, onFocus, onToggleBreakpoint, path });
-  handlers.current = { onChange, onFocus, onToggleBreakpoint, path };
+  const handlers = useRef({ onChange, onFocus, onToggleBreakpoint, onCursor, path });
+  handlers.current = { onChange, onFocus, onToggleBreakpoint, onCursor, path };
   const [settings] = useSettings();
 
   // 创建编辑器（一次）
@@ -42,6 +43,8 @@ function MonacoHost({ path, doc, theme, langId, breakpoints, onChange, onFocus, 
       glyphMargin: true,
     });
     editorRef.current = editor;
+    // HeaderBar 工具栏的编辑/断点按钮经此触发 Monaco 内置 action（T18）
+    (window as unknown as Record<string, unknown>).__novaEditor = editor;
     const sub = editor.onDidChangeModelContent(() => {
       const m = editor.getModel();
       // 用最新 path（切换文件后闭包里的旧 path 会写错文档）
@@ -58,9 +61,14 @@ function MonacoHost({ path, doc, theme, langId, breakpoints, onChange, onFocus, 
       }
     });
     editor.onDidFocusEditorText(() => handlers.current.onFocus());
+    // 光标位置 → 状态栏（T18）
+    const cursorSub = editor.onDidChangeCursorPosition((e) =>
+      handlers.current.onCursor?.(e.position.lineNumber, e.position.column),
+    );
     return () => {
       sub.dispose();
       mouseSub.dispose();
+      cursorSub.dispose();
       editor.dispose();
       editorRef.current = null;
     };
@@ -131,12 +139,13 @@ interface Props {
   onChange: (path: string, content: string) => void;
   onFocus: () => void;
   onToggleBreakpoint: (path: string, line0: number) => void;
+  onCursor?: (line: number, col: number) => void;
 }
 
 /** 编辑器分组：Tab 条 + Monaco，支持多分组分屏 */
 export default function EditorArea({
   group, docs, theme, isActive, showCloseGroup, langFor, breakpoints,
-  onActivate, onSetActive, onCloseFile, onCloseGroup, onChange, onFocus, onToggleBreakpoint,
+  onActivate, onSetActive, onCloseFile, onCloseGroup, onChange, onFocus, onToggleBreakpoint, onCursor,
 }: Props) {
   const activeDoc = group.active ? docs[group.active] : undefined;
 
@@ -145,8 +154,8 @@ export default function EditorArea({
       onMouseDown={onActivate}
       className={`flex min-w-0 flex-1 flex-col ${isActive ? '' : 'opacity-90'}`}
     >
-      {/* Tab 条 */}
-      <div className="glass flex h-9 shrink-0 items-end gap-0.5 overflow-x-auto border-b px-1">
+      {/* Tab 条（T18 Sameko 胶囊 tab） */}
+      <div className="flex h-11 shrink-0 items-center gap-2 overflow-x-auto border-b border-[var(--border)] bg-[var(--glass)] px-3">
         {group.paths.map((p) => {
           const doc = docs[p];
           const active = group.active === p;
@@ -155,10 +164,10 @@ export default function EditorArea({
               key={p}
               onClick={() => onSetActive(group.id, p)}
               onAuxClick={(e) => e.button === 1 && onCloseFile(p)}
-              className={`transition-nova group flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-t-lg border border-b-0 px-3 text-[12px] ${
+              className={`transition-nova group flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[12.5px] font-semibold ${
                 active
-                  ? 'border-[var(--border)] bg-[var(--glass-strong)] text-[var(--fg)]'
-                  : 'border-transparent text-[var(--fg-dim)] hover:bg-[var(--hover)]'
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)] shadow-sm'
+                  : 'border-[var(--border)] bg-[var(--glass-strong)] text-[var(--fg-dim)] hover:-translate-y-0.5 hover:text-[var(--fg)]'
               }`}
               title={p}
             >
@@ -171,7 +180,7 @@ export default function EditorArea({
                     e.stopPropagation();
                     onCloseFile(p);
                   }}
-                  className="hidden h-4 w-4 items-center justify-center rounded text-[var(--fg-dim)] hover:bg-[var(--hover)] group-hover:flex"
+                  className="hidden h-4 w-4 items-center justify-center rounded-full text-[var(--fg-dim)] hover:bg-[var(--danger)] hover:text-white group-hover:flex"
                   aria-label="关闭"
                 >
                   ×
@@ -180,7 +189,7 @@ export default function EditorArea({
             </div>
           );
         })}
-        <div className="ml-auto flex items-center pb-1">
+        <div className="ml-auto flex items-center">
           {showCloseGroup && (
             <button
               onClick={onCloseGroup}
@@ -205,6 +214,7 @@ export default function EditorArea({
             onChange={onChange}
             onFocus={onFocus}
             onToggleBreakpoint={onToggleBreakpoint}
+            onCursor={onCursor}
           />
         ) : (
           <div className="flex h-full items-center justify-center text-[12px] text-[var(--fg-dim)]">

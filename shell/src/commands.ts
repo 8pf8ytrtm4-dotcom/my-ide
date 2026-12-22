@@ -30,6 +30,10 @@ export interface CommandContext {
   openUpdates: () => void;
   openContainers: () => void;
   openSettings: () => void;
+  /** T18 编译运行（Sameko-GCC） */
+  buildOnly: () => void;
+  runOnly: () => void;
+  buildRun: () => void;
   openDeps: () => void;
   convertToHtml: () => void;
   convertToMd: () => void;
@@ -49,10 +53,16 @@ export function buildCommands(ctx: CommandContext): Command[] {
     { id: 'nova.theme.cycle', title: '切换主题（暗/亮/高对比）', category: '外观', keybinding: 'Ctrl+Alt+T', run: ctx.cycleTheme },
     // 调试
     { id: 'nova.debug.start', title: '调试：启动/继续（当前文件）', category: '调试', keybinding: 'F5', run: ctx.debugStart },
-    { id: 'nova.debug.next', title: '调试：单步跳过', category: '调试', keybinding: 'F10', run: ctx.debugNext },
-    { id: 'nova.debug.stepIn', title: '调试：单步进入', category: '调试', keybinding: 'F11', run: ctx.debugStepIn },
+    // T18 对齐 Sameko：F10/F11 归运行，调试单步让位到 Ctrl+Shift 组合
+    { id: 'nova.debug.next', title: '调试：单步跳过', category: '调试', keybinding: 'Ctrl+Shift+F10', run: ctx.debugNext },
+    { id: 'nova.debug.stepIn', title: '调试：单步进入', category: '调试', keybinding: 'Ctrl+Shift+F11', run: ctx.debugStepIn },
     { id: 'nova.debug.stop', title: '调试：停止', category: '调试', keybinding: 'Shift+F5', run: ctx.debugStop },
     { id: 'nova.debug.togglePanel', title: '调试：显示/隐藏调试面板', category: '调试', run: ctx.toggleDebugPanel },
+
+    // T18 编译运行（Sameko 快捷键习惯）
+    { id: 'nova.build.compile', title: '运行：仅编译（Sameko-GCC）', category: '运行', keybinding: 'F9', run: ctx.buildOnly },
+    { id: 'nova.build.run', title: '运行：仅运行（已有二进制）', category: '运行', keybinding: 'F10', run: ctx.runOnly },
+    { id: 'nova.build.buildRun', title: '运行：编译并运行', category: '运行', keybinding: 'F11', run: ctx.buildRun },
     // 终端
     { id: 'nova.term.toggle', title: '终端：显示/隐藏终端面板', category: '终端', keybinding: 'Ctrl+`', run: ctx.toggleTerminal },
     // AI（T8）

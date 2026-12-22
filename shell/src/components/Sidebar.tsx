@@ -44,7 +44,7 @@ function Placeholder({ text }: { text: string }) {
 /** 侧栏：文件树（T3）/ Git / AI / 插件 / 工具链 / 依赖 */
 export default function Sidebar({ view, width, ws, onRunCmd, commands }: Props) {
   return (
-    <aside className="glass shrink-0 overflow-y-auto border-r transition-nova" style={{ width }}>
+    <aside className="h-full shrink-0 overflow-y-auto" style={{ width }}>
       <div className="flex h-10 items-center justify-between px-4">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-dim)]">
           {TITLES[view]}

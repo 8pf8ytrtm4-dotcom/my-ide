@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import TitleBar from './components/TitleBar';
-import ActivityBar, { type SidebarView } from './components/ActivityBar';
+import HeaderBar, { compileOf } from './components/HeaderBar';
+import { type SidebarView } from './components/ActivityBar';
 import Sidebar from './components/Sidebar';
 import StatusBar from './components/StatusBar';
 import CommandPalette from './components/CommandPalette';
@@ -45,6 +45,8 @@ export default function App() {
   const [termPendingCmd, setTermPendingCmd] = useState<string | null>(null);
   /** 活动文件编码（T11 检测） */
   const [fileEnc, setFileEnc] = useState<string | undefined>(undefined);
+  /** 光标位置（T18 状态栏） */
+  const [cursor, setCursor] = useState({ line: 1, col: 1 });
   /** LSP 状态（状态栏指示） */
   const [lsp, setLsp] = useState<{ status: 'off' | 'ready' | 'error'; lang?: string; msg?: string }>({ status: 'off' });
   const ws = useWorkspace();
@@ -201,6 +203,33 @@ export default function App() {
     setSidebarView('settings');
     setSidebarOpen(true);
   }, []);
+
+  /** 侧栏视图切换（原 ActivityBar 语义：同视图点击=收起） */
+  const toggleView = useCallback(
+    (v: SidebarView) => {
+      if (v === sidebarView && sidebarOpen) setSidebarOpen(false);
+      else {
+        setSidebarView(v);
+        setSidebarOpen(true);
+      }
+    },
+    [sidebarView, sidebarOpen],
+  );
+
+  /** 编译/运行（T18，Sameko-GCC 经终端执行） */
+  const buildAction = useCallback(
+    (kind: 'compile' | 'run' | 'both') => {
+      const p = ws.activePath;
+      if (!p) return;
+      const c = compileOf(p);
+      if (!c) return;
+      if (kind === 'run') runCmdInTerminal(`"${c.bin}.exe"`);
+      else if (kind === 'compile') runCmdInTerminal(c.cmd);
+      else runCmdInTerminal(`${c.cmd} && "${c.bin}.exe"`);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ws.activePath],
+  );
   /** 在内置终端执行命令（打开面板并投递，T10） */
   const runCmdInTerminal = useCallback((cmd: string) => {
     setTermVisible(true);
@@ -286,13 +315,16 @@ export default function App() {
         openFolder, saveActive, splitEditor,
         debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
         openAi, toggleInline: toggleInlineCmd, openTools, openDeps, openUpdates, openContainers, openSettings,
+        buildOnly: () => buildAction('compile'),
+        runOnly: () => buildAction('run'),
+        buildRun: () => buildAction('both'),
         convertToHtml: () => void convertTo('html'),
         convertToMd: () => void convertTo('md'),
         encToUtf8: () => void convertEncToUtf8(),
       }),
     [toggleSidebar, cycleTheme, openPalette, openFolder, saveActive, splitEditor,
      debugStart, debugStop, debugNext, debugStepIn, toggleDebugPanel, toggleTerminal,
-     openAi, toggleInlineCmd, openTools, openDeps, openUpdates, openContainers, openSettings, convertTo, convertEncToUtf8],
+     openAi, toggleInlineCmd, openTools, openDeps, openUpdates, openContainers, openSettings, buildAction, convertTo, convertEncToUtf8],
   );
 
   // 全局快捷键：基于命令表 keybinding + 设置覆盖分发（T15）
@@ -336,22 +368,26 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-1.5 p-1.5">
-      <div className="glass-strong flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[var(--border)] shadow-2xl">
-        <TitleBar onOpenPalette={openPalette} />
-        <div className="flex min-h-0 flex-1">
-          <ActivityBar
-            active={sidebarView}
-            onSelect={(v) => {
-              if (v === sidebarView && sidebarOpen) setSidebarOpen(false);
-              else {
-                setSidebarView(v);
-                setSidebarOpen(true);
-              }
-            }}
-          />
-          {sidebarOpen && <Sidebar view={sidebarView} width={SIDEBAR_WIDTH} ws={wsView} onRunCmd={runCmdInTerminal} commands={commands} />}
-          <main className="flex min-w-0 flex-1 flex-col">
+    <div className="flex h-full flex-col">
+      <HeaderBar
+        commands={commands}
+        sidebarView={sidebarView}
+        sidebarOpen={sidebarOpen}
+        onToggleView={toggleView}
+        onOpenPalette={openPalette}
+        onRunCmd={runCmdInTerminal}
+        activePath={ws.activePath}
+        termVisible={termVisible}
+        onToggleTerminal={toggleTerminal}
+      />
+      {/* 卡片区（T18 Sameko 式：侧栏与编辑器各自独立圆角卡片，gap-3/p-3） */}
+      <div className="flex min-h-0 flex-1 gap-3 p-3">
+        {sidebarOpen && (
+          <div className="glass-strong flex shrink-0 flex-col overflow-hidden rounded-[20px] border border-[var(--border)] shadow-xl">
+            <Sidebar view={sidebarView} width={SIDEBAR_WIDTH} ws={wsView} onRunCmd={runCmdInTerminal} commands={commands} />
+          </div>
+        )}
+        <main className="glass-strong flex min-w-0 flex-1 flex-col overflow-hidden rounded-[20px] border border-[var(--border)] shadow-xl">
             {unknownExt && hasTabs && (
               <div className="glass flex shrink-0 items-center gap-3 border-b px-4 py-1.5 text-[12px] text-[var(--fg-dim)]">
                 <span className="text-[var(--accent)]">⚠</span>
@@ -395,6 +431,7 @@ export default function App() {
                       onChange={ws.updateDoc}
                       onFocus={() => ws.focusGroup(g.id)}
                       onToggleBreakpoint={(p, l) => void dbg.toggleBreakpoint(p, l)}
+                      onCursor={(line, col) => setCursor({ line, col })}
                     />
                   </div>
                 ))
@@ -404,38 +441,40 @@ export default function App() {
                 </div>
               )}
             </div>
+            {debugVisible && (
+              <DebugPanel
+                state={dbg.state}
+                onContinue={debugStart}
+                onNext={debugNext}
+                onStepIn={debugStepIn}
+                onStop={debugStop}
+                onClose={() => setDebugVisible(false)}
+                onStackClick={revealLine}
+              />
+            )}
+            {termVisible && (
+              <TerminalPanel
+                cwd={ws.root ?? undefined}
+                onClose={() => setTermVisible(false)}
+                pendingCmd={termPendingCmd}
+                onPendingConsumed={() => setTermPendingCmd(null)}
+              />
+            )}
           </main>
-        </div>
-        {debugVisible && (
-          <DebugPanel
-            state={dbg.state}
-            onContinue={debugStart}
-            onNext={debugNext}
-            onStepIn={debugStepIn}
-            onStop={debugStop}
-            onClose={() => setDebugVisible(false)}
-            onStackClick={revealLine}
-          />
-        )}
-        {termVisible && (
-          <TerminalPanel
-            cwd={ws.root ?? undefined}
-            onClose={() => setTermVisible(false)}
-            pendingCmd={termPendingCmd}
-            onPendingConsumed={() => setTermPendingCmd(null)}
-          />
-        )}
-        <StatusBar
-          theme={theme}
-          themeLabel={themeLabel}
-          onCycleTheme={cycleTheme}
-          workspace={ws.root ? ws.root.split(/[\\/]/).filter(Boolean).pop() ?? ws.root : undefined}
-          activeFile={activeDoc?.name}
-          dirty={activeDoc?.dirty ?? false}
-          lsp={lsp}
-          enc={fileEnc}
-        />
       </div>
+      <StatusBar
+        theme={theme}
+        themeLabel={themeLabel}
+        onCycleTheme={cycleTheme}
+        workspace={ws.root ? ws.root.split(/[\\/]/).filter(Boolean).pop() ?? ws.root : undefined}
+        activeFile={activeDoc?.name}
+        dirty={activeDoc?.dirty ?? false}
+        lsp={lsp}
+        enc={fileEnc}
+        cursor={cursor}
+        language={ws.activePath ? langFor(ws.activePath) : undefined}
+        indent={settings.tabSize}
+      />
       <CommandPalette open={paletteOpen} commands={commands} onClose={() => setPaletteOpen(false)} />
     </div>
   );

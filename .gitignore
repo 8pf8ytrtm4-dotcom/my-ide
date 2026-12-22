@@ -8,3 +8,7 @@ dist-types/
 .cache/
 .env
 *.log
+
+# Sameko 参考（T18）
+Sameko-GCC/
+sameko-reference/
