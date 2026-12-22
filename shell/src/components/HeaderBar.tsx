@@ -70,6 +70,7 @@ const ICONS = {
   ai: I('M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z'),
   terminal: I('M5 6l5 5-5 5M12 17h7'),
   browser: I('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.4 4 5.6 4 9s-1.5 6.6-4 9c-2.5-2.4-4-5.6-4-9s1.5-6.6 4-9z'),
+  pkg: I('M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8'),
   settings: I('M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 13a7.7 7.7 0 0 0 0-2l2-1.5-2-3.4-2.3 1a7.7 7.7 0 0 0-1.7-1L15 3H9l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.3-1-2 3.4L4.6 11a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.7 7.7 0 0 0 1.7 1L9 21h6l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5z'),
 };
 
@@ -315,6 +316,7 @@ export default function HeaderBar({
           <Tool title="AI 助手 (Ctrl+L)" onClick={() => run('nova.ai.open')} active={sidebarOpen && sidebarView === 'ai'}>{ICONS.ai}</Tool>
           <Tool title="终端 (Ctrl+`)" onClick={onToggleTerminal} active={termVisible}>{ICONS.terminal}</Tool>
           <Tool title="内置浏览器（半屏）" onClick={onToggleBrowser} active={browserOpen}>{ICONS.browser}</Tool>
+          <Tool title="组件中心（模块化安装）" onClick={() => onToggleView('components')} active={sidebarOpen && sidebarView === 'components'}>{ICONS.pkg}</Tool>
           <Tool title="设置" onClick={() => run('nova.settings.open')} active={sidebarOpen && sidebarView === 'settings'}>{ICONS.settings}</Tool>
         </Group>
       </div>

@@ -389,7 +389,17 @@ export default function App() {
       <div className="flex min-h-0 flex-1 gap-3 p-3">
         {sidebarOpen && (
           <div className="glass-strong flex shrink-0 flex-col overflow-hidden rounded-[20px] border border-[var(--border)] shadow-xl">
-            <Sidebar view={sidebarView} width={SIDEBAR_WIDTH} ws={wsView} onRunCmd={runCmdInTerminal} commands={commands} />
+            <Sidebar
+              view={sidebarView}
+              width={SIDEBAR_WIDTH}
+              ws={wsView}
+              onRunCmd={runCmdInTerminal}
+              commands={commands}
+              onNavigate={(v) => {
+                setSidebarView(v);
+                setSidebarOpen(true);
+              }}
+            />
           </div>
         )}
         <main className="glass-strong flex min-w-0 flex-1 flex-col overflow-hidden rounded-[20px] border border-[var(--border)] shadow-xl">
