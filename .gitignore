@@ -12,3 +12,6 @@ dist-types/
 # Sameko 参考（T18）
 Sameko-GCC/
 sameko-reference/
+
+# 编译产物（T18 Sameko-GCC 输出）
+*.exe
