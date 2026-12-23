@@ -122,6 +122,14 @@
 - **为什么**：NSIS 自定义组件页需对抗 Tauri 物化模板的宏结构 [需核实]，且大组件（Sameko-GCC 1.24GB）本就不该进安装包——"按需下载"哲学与 T9 工具链管理器/T5 插件市场/T13 更新中心一致，组件中心是它们的统一入口而非重复实现。
 - **代价**：非技术用户首次安装时看不到组件勾选（在应用内发现）——可接受，README 引导。
 
+## D24. NSIS 打包的离线缓存布防（T17，国内网络）
+- **问题**：`tauri build` 从 GitHub Releases 下载 `nsis-3.13.zip` / `nsis_tauri_utils.zip` 必然 `Peer disconnected`/`timeout`（本机无代理，gh-proxy 是 URL 前缀代理无法给 reqwest 用——其 HTTPS 走 CONNECT 隧道无法改写）。
+- **解法（已验证）**：读 tauri-v2.13.1 源码（**api.github.com 直连可用**，T12 已知）拿到缓存契约 → 经 gh-proxy 手工下载后布防：
+  1. `%LOCALAPPDATA%\tauri\NSIS-3.13\`（`NSIS_CACHE_DIRECTORY = "NSIS-3.13"`，**不是 NSIS**）——zip 内 `nsis-3.13/` 前缀目录需剥掉平铺；
+  2. `NSIS.exe` SHA1 必须 = `6D45D4E8CCF18FE1FDAC9164058F356102A2ECF2`（`verify_nsis_exe` 不过会 `remove_dir_all` 重下）；
+  3. `Plugins\x86-unicode\additional\nsis_tauri_utils.dll` ← `nsis-tauri-utils` release 的 **zip 资产**（v0.6.1，非 dll 直链 404）。
+- **教训**：缓存目录名/校验常量随 CLI 版本变化——**先取同版本源码再布防**，别猜路径（我先后猜错 `NSIS`、`nsis-3.13` 两次）；bat 脚本含中文会被 cmd GBK 解析破坏 → bat 保持纯 ASCII。
+
 ## D6. GitHub 仓库关联（T1）
 - origin = `https://ghproxy.com/https://github.com/8pf8ytrtm4-dotcom/my-ide.git`（用户已配置的代理地址）。
 - 本机无 `gh` CLI → PR/Issue/Release（T12）将用 GitHub REST API + 个人访问令牌/设备流 OAuth 实现，[需核实] 仓库可见性与令牌 scope。

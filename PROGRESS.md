@@ -3,9 +3,17 @@
 > 每完成一个任务回写本文件。任务队列 T1~T17 + T18。
 
 ## 当前状态
-- **进行中**：T17 打包发布(Windows)+冒烟测试+README（T1~T16、T18 已完成）
+- **T1~T16、T18 全部完成**；T17 打包发布完成 → **任务队列清空**，进入 TODO 池迭代。
 
 ## 已完成
+
+### T17 ✅ 打包发布（Windows NSIS）+ 冒烟测试 + README（2026-12-23）
+- `tauri.conf.json` bundle 启用（targets: nsis、currentUser 安装模式、图标集）；`build-installer.bat`（**纯 ASCII bat**——含中文注释的 bat 被 cmd 按 GBK 解析会破坏命令结构，教训）。
+- **NSIS 离线布防（网络被墙的完整解法，见 D24）**：`tauri build` 下载 `nsis-3.13.zip` 报 `Peer disconnected`/`timeout: global` → 从 tauri-v2.13.1 源码（GitHub API 直连可取）确认缓存逻辑：`%LOCALAPPDATA%\tauri\NSIS-3.13\`（**目录名带版本后缀**）+ `NSIS.exe` SHA1=`6D45D4E8...` 校验 + `Plugins\x86-unicode\additional\nsis_tauri_utils.dll`（nsis_tauri_utils-v0.6.1 的 zip 资产，非 dll 直链）→ 全部经 gh-proxy 手工下载布防后缓存命中，打包通过。
+- **产物**：`Nova IDE_0.1.0_x64-setup.exe` **4.20 MiB**（核心 <30MB 红线达标）。
+- **冒烟**：`/S /D=C:\NovaSmoke` 静默安装 exit 0 → `nova-shell.exe` 启动 → 窗口标题 "Nova IDE"、内存 28MB ✔（产物 exe 名为 crate 名 nova-shell 而非 productName，记 TODO 调 `mainBinaryName`）。
+- **发布**：GitHub Release `v0.1.0`（PAT 创建 + uploads.github.com 上传 setup.exe 4.2MB，body 含 SHA256 与特性清单）→ https://github.com/8pf8ytrtm4-dotcom/my-ide/releases/tag/v0.1.0 —— 更新中心（T13）从此可读到真实 Release。
+- **README.md**：特性表 / 快速开始 / 快捷键表 / 目录结构 / 设计文档链接。
 
 ### T16 ✅ 模块化安装器：组件中心（默认最小安装）（2026-12-21）
 - **设计**：安装器 = 应用内"组件中心"侧栏视图（📦入口，HeaderBar 面板组）——**默认最小安装：仅 Nova Core 必装（~10MB）**，其余组件按需；NSIS 安装包组件勾选页随 T17 打包提供。
